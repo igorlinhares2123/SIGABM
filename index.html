@@ -3054,49 +3054,115 @@
     <!-- TAB 6: MATRIZ CURRICULAR DO CFO E PAUTAS OFICIAIS HOMOLOGADAS          -->
     <!-- ===================================================================== -->
     <section id="tab-estatisticas" class="tab-panel hidden space-y-4">
-      
-      <!-- Painel de Andamento do Ano Letivo (Horas-Aula via CDF: 1 crédito = 15h) -->
-      <div id="academicProgressBanner" class="bg-white border border-slate-300 rounded-xl p-4 shadow-xs space-y-3">
-        <!-- Populated dynamically via JS -->
+
+      <!-- Sub-abas de Disciplinas (Opção A: Matriz e Notas | Carga Horária e CDFs) -->
+      <div class="bg-white border border-slate-300 rounded-xl p-2 shadow-2xs flex flex-wrap items-center justify-between gap-2">
+        <div class="grid grid-cols-2 gap-1.5 flex-1 sm:flex-none sm:inline-flex">
+          <button type="button" id="btnDiscSubMatriz" onclick="window.SIGABM_DiscCdf.setSubTab('matriz')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold bg-slate-900 text-white border-b-2 border-[#DA291C] cursor-pointer transition">
+            1. Matriz e Notas
+          </button>
+          <button type="button" id="btnDiscSubCdf" onclick="window.SIGABM_DiscCdf.setSubTab('cdf')" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 cursor-pointer transition">
+            2. Carga Horária e CDFs
+          </button>
+        </div>
+        <span id="discCdfPendingCeBadge" class="hidden px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-300 text-amber-950 font-bold text-[11px] mono-num">0 aguardando CE</span>
       </div>
 
-      <!-- Resumo de Progresso da Matriz Curricular -->
-      <div class="bg-white border border-slate-300 rounded-xl p-4 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h2 class="text-sm font-bold text-slate-900">Matriz Curricular Oficial e Pautas Homologadas</h2>
-          <p class="text-xs text-slate-700" id="curriculumProgressSummaryText">
-            1º Ano CFO: 35 disciplinas concluídas (82 créditos) | 0 disciplinas pendentes
-          </p>
+      <!-- SUB-ABA 1: MATRIZ E NOTAS (CONTEÚDO ORIGINAL) -->
+      <div id="disciplinasSubPanelMatriz" class="space-y-4">
+        <!-- Painel de Andamento do Ano Letivo (Horas-Aula via CDF: 1 crédito = 15h) -->
+        <div id="academicProgressBanner" class="bg-white border border-slate-300 rounded-xl p-4 shadow-xs space-y-3">
+          <!-- Populated dynamically via JS -->
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="statsAreaFilter" class="bg-white border-2 border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 font-bold focus:outline-none focus:border-[#DA291C]">
-            <option value="all">Todos os 6 Eixos de Formação</option>
-            <option value="Operações de Salvamento">Operações de Salvamento</option>
-            <option value="Combate a Incêndio e APH">Combate a Incêndio e APH</option>
-            <option value="Vigor Físico e Doutrina Militar">Vigor Físico e Doutrina Militar</option>
-            <option value="Engenharia, Hidráulica e Exatas">Engenharia, Hidráulica e Exatas</option>
-            <option value="Direito e Legislação">Direito e Legislação</option>
-            <option value="Gestão, Comando e Comunicação">Gestão, Comando e Comunicação</option>
-          </select>
+
+        <!-- Resumo de Progresso da Matriz Curricular -->
+        <div class="bg-white border border-slate-300 rounded-xl p-4 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Matriz Curricular Oficial e Pautas Homologadas</h2>
+            <p class="text-xs text-slate-700" id="curriculumProgressSummaryText">
+              1º Ano CFO: 35 disciplinas concluídas (82 créditos) | 0 disciplinas pendentes
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="statsAreaFilter" class="bg-white border-2 border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 font-bold focus:outline-none focus:border-[#DA291C]">
+              <option value="all">Todos os 6 Eixos de Formação</option>
+              <option value="Operações de Salvamento">Operações de Salvamento</option>
+              <option value="Combate a Incêndio e APH">Combate a Incêndio e APH</option>
+              <option value="Vigor Físico e Doutrina Militar">Vigor Físico e Doutrina Militar</option>
+              <option value="Engenharia, Hidráulica e Exatas">Engenharia, Hidráulica e Exatas</option>
+              <option value="Direito e Legislação">Direito e Legislação</option>
+              <option value="Gestão, Comando e Comunicação">Gestão, Comando e Comunicação</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Tabela Principal da Matriz Curricular (Minha Nota + Média Turma + Pauta Oficial) -->
+        <div class="bg-white border border-slate-300 rounded-xl overflow-hidden shadow-xs">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse clean-table">
+              <thead>
+                <tr>
+                  <th>Disciplina / Eixo</th>
+                  <th class="text-center">Status</th>
+                  <th class="text-center">Créd</th>
+                  <th class="text-right" id="thMyGradeCurriculum">Minha Nota</th>
+                  <th class="text-right" id="thClassMeanCurriculum">Média Turma</th>
+                  <th class="text-center">Documento / Pauta</th>
+                </tr>
+              </thead>
+              <tbody id="statsSubjectsBody" class="divide-y divide-slate-200 text-xs"></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
-      <!-- Tabela Principal da Matriz Curricular (Minha Nota + Média Turma + Pauta Oficial) -->
-      <div class="bg-white border border-slate-300 rounded-xl overflow-hidden shadow-xs">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse clean-table">
-            <thead>
-              <tr>
-                <th>Disciplina / Eixo</th>
-                <th class="text-center">Status</th>
-                <th class="text-center">Créd</th>
-                <th class="text-right" id="thMyGradeCurriculum">Minha Nota</th>
-                <th class="text-right" id="thClassMeanCurriculum">Média Turma</th>
-                <th class="text-center">Documento / Pauta</th>
-              </tr>
-            </thead>
-            <tbody id="statsSubjectsBody" class="divide-y divide-slate-200 text-xs"></tbody>
-          </table>
+      <!-- SUB-ABA 2: CONTROLE DE CARGA HORÁRIA E CDFs (VISÃO CE + CONSULTA GERAL) -->
+      <div id="disciplinasSubPanelCdf" class="hidden space-y-3.5 text-xs">
+
+        <!-- Semáforo de Encerramento de Disciplinas (Atenção CE) -->
+        <div id="ceClosingAlertsCard" class="hidden bg-white border border-amber-300 rounded-xl p-3.5 shadow-2xs space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-extrabold text-amber-950 uppercase tracking-wider text-[11px]">Disciplinas Próximas do Encerramento (Atenção CE)</h3>
+            <span class="text-[10.5px] font-semibold text-amber-800">Faltam 10h ou menos para fechar a carga</span>
+          </div>
+          <div id="ceClosingAlertsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- Barra de Controle e Exportação para a Coordenação de Ensino -->
+        <div class="bg-white border border-slate-300 rounded-xl p-3.5 shadow-2xs space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-950">Controle de Carga Horária e Atas de CDF</h2>
+              <p class="text-[11px] text-slate-600">Consulta geral de aulas lançadas, anexos originais no Drive e conferência da Coordenação de Ensino.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <button type="button" id="btnCeExportCdfCsv" onclick="window.SIGABM_DiscCdf.exportCsv()" class="h-8 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-[11px] cursor-pointer transition">
+                Exportar Planilha (CSV)
+              </button>
+              <button type="button" id="btnCeGoLaunchCdf" onclick="switchTab('servico'); setServicoSubMode('xerife'); setXerifeSubTab('cdf');" class="hidden h-8 px-3 rounded-lg bg-[#DA291C] hover:bg-[#B01E14] text-white font-bold text-[11px] cursor-pointer transition">
+                + Lançar CDF
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <div class="sm:col-span-6">
+              <input id="ceCdfSearchInput" type="text" oninput="window.SIGABM_DiscCdf.render()" placeholder="Filtrar por disciplina, data ou responsável..." class="w-full h-8 bg-slate-50 border border-slate-300 rounded-lg px-2.5 text-xs font-semibold text-slate-900" />
+            </div>
+            <div class="sm:col-span-3">
+              <select id="ceCdfStatusFilter" onchange="window.SIGABM_DiscCdf.render()" class="w-full h-8 bg-slate-50 border border-slate-300 rounded-lg px-2 text-xs font-bold text-slate-900 cursor-pointer">
+                <option value="all">Todos os CDFs</option>
+                <option value="pending">Aguardando Conferência CE</option>
+                <option value="verified">Conferidos pela CE</option>
+              </select>
+            </div>
+            <div class="sm:col-span-3 flex items-center justify-end">
+              <span id="ceCdfTotalHoursPill" class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-300 font-extrabold text-slate-900 mono-num text-[11px]">0h registradas</span>
+            </div>
+          </div>
+
+          <!-- Lista Consolidada de CDFs (com botão Ver CDF funcionando para todos e Conferir CE para Staff/Mod) -->
+          <div id="ceCdfHistoryList" class="space-y-2 max-h-[460px] overflow-y-auto"></div>
         </div>
       </div>
 
@@ -4276,67 +4342,64 @@
 
         <!-- XERIFE SUB-ABA 2: LANÇAMENTO E HISTÓRICO DE CDF -->
         <div id="xerifeSubPanelCdf" class="hidden space-y-3.5">
-          <div id="boxLancarCdf" class="hidden bg-white border border-slate-300 rounded-xl p-3.5 sm:p-4 shadow-xs space-y-3.5 text-xs">
+          <div id="boxLancarCdf" class="hidden bg-white border border-slate-300 rounded-xl p-3.5 sm:p-4 shadow-xs space-y-3 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
               <div class="flex items-center gap-2">
-                <h3 class="font-extrabold text-slate-950 uppercase tracking-wider text-xs">Lançamento de CDF</h3>
+                <h3 class="font-extrabold text-slate-950 uppercase tracking-wider text-xs">Lançar CDF do Dia</h3>
                 <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-300 text-[10px] font-bold text-slate-700 mono-num">1 cr = 15h</span>
               </div>
-              <div class="flex items-center gap-1.5">
-                <label for="cdfYearFilterSelect" class="text-[10.5px] font-bold text-slate-600">Ano:</label>
-                <select id="cdfYearFilterSelect" class="h-7 bg-slate-50 border border-slate-300 rounded-md px-2 text-[11px] font-bold text-slate-900 cursor-pointer">
-                  <option value="2" selected>2º Ano CFO</option>
-                  <option value="1">1º Ano CFO</option>
-                  <option value="3">3º Ano CFO</option>
-                  <option value="all">Todos os Anos</option>
-                </select>
-              </div>
+              <select id="cdfYearFilterSelect" aria-label="Ano do CFO" class="h-7 bg-slate-50 border border-slate-300 rounded-md px-2 text-[11px] font-bold text-slate-900 cursor-pointer">
+                <option value="2" selected>2º Ano CFO</option>
+                <option value="1">1º Ano CFO</option>
+                <option value="3">3º Ano CFO</option>
+                <option value="all">Todos os Anos</option>
+              </select>
             </div>
 
-            <!-- Área de Trabalho Lado a Lado (Foto do CDF à esquerda | Conferência e Lançamento à direita) -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
-              <!-- COLUNA ESQUERDA: VISUALIZADOR DA FOTO DO CDF (IGUAL AO LANÇAMENTO DE NOTAS) -->
+              <!-- COLUNA ESQUERDA: FOTO DO CDF + PRÉ-LEITURA LOCAL (TESSERACT) -->
               <div class="lg:col-span-6 space-y-2">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-end">
-                  <div>
-                    <label for="cdfDateInput" class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Data do CDF</label>
-                    <input id="cdfDateInput" type="date" class="w-full h-9 bg-slate-50 border border-slate-300 rounded-lg px-2.5 font-bold text-slate-900" />
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+                  <div class="sm:col-span-4">
+                    <label for="cdfDateInput" class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Data</label>
+                    <input id="cdfDateInput" type="date" class="w-full h-9 bg-slate-50 border border-slate-300 rounded-lg px-2 font-bold text-slate-900" />
                   </div>
-                  <div>
-                    <label class="w-full h-9 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center cursor-pointer transition shadow-2xs text-center">
-                      <span>Anexar Foto do CDF</span>
+                  <div class="sm:col-span-4">
+                    <label class="w-full h-9 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center cursor-pointer transition text-center">
+                      <span>Anexar Foto</span>
                       <input id="cdfPhotoInput" type="file" accept="image/*,.pdf" class="hidden" />
                     </label>
                   </div>
+                  <div class="sm:col-span-4">
+                    <button type="button" id="btnCdfLocalOcr" class="w-full h-9 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-900 font-bold text-xs disabled:opacity-40 cursor-pointer transition" disabled>
+                      Pré-Ler Foto
+                    </button>
+                  </div>
                 </div>
 
-                <!-- Controles de Imagem do CDF -->
-                <div class="grid grid-cols-3 gap-1.5 bg-slate-50 p-1.5 rounded-lg border border-slate-200">
-                  <button type="button" id="btnCdfRotateLeft" class="h-8 px-2 rounded bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-[11px] font-bold disabled:opacity-40 cursor-pointer" disabled>Girar Esq.</button>
-                  <button type="button" id="btnCdfRotateRight" class="h-8 px-2 rounded bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-[11px] font-bold disabled:opacity-40 cursor-pointer" disabled>Girar Dir.</button>
-                  <button type="button" id="btnCdfContrast" class="h-8 px-2 rounded bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-[11px] font-bold disabled:opacity-40 cursor-pointer" disabled>Contraste</button>
-                </div>
+                <p id="cdfOcrStatusLabel" class="hidden text-[11px] font-semibold text-slate-600"></p>
 
-                <!-- Barra de Zoom + Foco Rápido Manhã / Tarde -->
+                <!-- Controles compactos (aparecem só quando há foto) -->
                 <div id="cdfPhotoControlsBar" class="hidden flex-wrap items-center justify-between gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-[11px]">
                   <div class="flex items-center gap-1">
-                    <button type="button" id="btnCdfZoomOut" class="w-7 h-7 rounded bg-white hover:bg-slate-200 border border-slate-300 font-extrabold text-slate-900 cursor-pointer">−</button>
-                    <input id="cdfPhotoZoomRange" type="range" min="100" max="350" step="10" value="100" class="w-20 sm:w-24 accent-slate-900 cursor-pointer" />
-                    <button type="button" id="btnCdfZoomIn" class="w-7 h-7 rounded bg-white hover:bg-slate-200 border border-slate-300 font-extrabold text-slate-900 cursor-pointer">+</button>
-                    <span id="cdfPhotoZoomVal" class="mono-num font-bold text-slate-900 min-w-[34px]">100%</span>
+                    <button type="button" id="btnCdfRotateLeft" class="px-2 py-1 rounded bg-white hover:bg-slate-100 border border-slate-300 font-bold text-slate-800 cursor-pointer" title="Girar esquerda">↺</button>
+                    <button type="button" id="btnCdfRotateRight" class="px-2 py-1 rounded bg-white hover:bg-slate-100 border border-slate-300 font-bold text-slate-800 cursor-pointer" title="Girar direita">↻</button>
+                    <button type="button" id="btnCdfContrast" class="px-2 py-1 rounded bg-white hover:bg-slate-100 border border-slate-300 font-bold text-slate-800 cursor-pointer">Contraste</button>
                   </div>
                   <div class="flex items-center gap-1">
-                    <button type="button" id="btnCdfFocusManha" class="px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white font-bold text-[10px] cursor-pointer">Focar Manhã</button>
-                    <button type="button" id="btnCdfFocusTarde" class="px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white font-bold text-[10px] cursor-pointer">Focar Tarde</button>
+                    <button type="button" id="btnCdfZoomOut" class="w-6 h-6 rounded bg-white hover:bg-slate-200 border border-slate-300 font-extrabold text-slate-900 cursor-pointer">−</button>
+                    <input id="cdfPhotoZoomRange" type="range" min="100" max="350" step="10" value="100" class="w-16 accent-slate-900 cursor-pointer" />
+                    <button type="button" id="btnCdfZoomIn" class="w-6 h-6 rounded bg-white hover:bg-slate-200 border border-slate-300 font-extrabold text-slate-900 cursor-pointer">+</button>
+                    <span id="cdfPhotoZoomVal" class="mono-num font-bold text-slate-800 text-[10px]">100%</span>
                   </div>
                 </div>
 
-                <!-- Quadro de Visualização da Folha de CDF -->
-                <div id="cdfPhotoPreviewContainer" class="relative w-full h-72 sm:h-80 lg:h-[430px] bg-slate-900 border border-slate-300 rounded-lg overflow-auto cursor-grab active:cursor-grabbing">
+                <!-- Quadro de Visualização da Foto do CDF -->
+                <div id="cdfPhotoPreviewContainer" class="relative w-full h-64 sm:h-72 lg:h-[360px] bg-slate-900 border border-slate-300 rounded-lg overflow-auto cursor-grab active:cursor-grabbing">
                   <div id="cdfPhotoPlaceholder" class="h-full flex flex-col items-center justify-center text-center p-4 space-y-1 bg-slate-50">
-                    <div class="text-xs font-bold text-slate-800">Nenhuma foto de CDF anexada</div>
-                    <p class="text-[11px] text-slate-500 max-w-xs">Anexe a foto do CDF para visualizar a folha aqui enquanto preenche e confere os turnos ao lado.</p>
+                    <div class="text-xs font-bold text-slate-800">Foto do CDF</div>
+                    <p class="text-[11px] text-slate-500 max-w-xs">Anexe a foto para conferir os turnos ao lado ou clicar em Pré-Ler Foto.</p>
                   </div>
                   <div id="cdfPhotoCanvasWrapper" class="hidden relative select-none" style="width: 100%;">
                     <img id="cdfPhotoPreviewImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Foto do CDF" draggable="false" class="w-full h-auto block select-none pointer-events-none" />
@@ -4344,37 +4407,20 @@
                 </div>
               </div>
 
-              <!-- COLUNA DIREITA: MONTAGEM RÁPIDA E CONFERÊNCIA DOS TURNOS (SEM IA, 100% LOCAL) -->
+              <!-- COLUNA DIREITA: MANHÃ E TARDE (DIRETO AO PONTO, ZERO POLUIÇÃO) -->
               <div class="lg:col-span-6 space-y-2.5">
-                <div class="border border-slate-300 rounded-xl p-3 bg-slate-50 space-y-2.5">
-                  <div class="space-y-1.5">
-                    <div class="flex flex-wrap items-center justify-between gap-1.5">
-                      <span class="font-extrabold text-slate-900 uppercase text-[10.5px]">Atalhos de Divisão do Dia</span>
-                      <div class="flex items-center gap-1">
-                        <button type="button" id="btnAddCdfBlock" class="px-2 py-1 rounded bg-white hover:bg-slate-100 border border-slate-300 text-slate-900 font-bold text-[10px] uppercase cursor-pointer">+ Bloco</button>
-                        <button type="button" id="btnClearCdfBlocks" class="px-2 py-1 rounded bg-white hover:bg-red-50 border border-slate-300 text-[#DA291C] font-bold text-[10px] uppercase cursor-pointer">Limpar</button>
-                      </div>
-                    </div>
-                    <div class="flex flex-wrap gap-1">
-                      <button type="button" onclick="window.SIGABM_CdfReview.applyPreset('padrao')" class="px-2 py-1 rounded bg-white hover:bg-slate-200 border border-slate-300 text-[10px] font-bold text-slate-800 cursor-pointer">5h + 5h</button>
-                      <button type="button" onclick="window.SIGABM_CdfReview.applyPreset('manha_div')" class="px-2 py-1 rounded bg-white hover:bg-slate-200 border border-slate-300 text-[10px] font-bold text-slate-800 cursor-pointer">Manhã 3h+2h | Tarde 5h</button>
-                      <button type="button" onclick="window.SIGABM_CdfReview.applyPreset('tarde_div')" class="px-2 py-1 rounded bg-white hover:bg-slate-200 border border-slate-300 text-[10px] font-bold text-slate-800 cursor-pointer">Manhã 5h | Tarde 3h+2h</button>
-                      <button type="button" onclick="window.SIGABM_CdfReview.applyPreset('so_manha')" class="px-2 py-1 rounded bg-white hover:bg-slate-200 border border-slate-300 text-[10px] font-bold text-slate-800 cursor-pointer">Só Manhã (5h)</button>
-                      <button type="button" onclick="window.SIGABM_CdfReview.applyPreset('so_tarde')" class="px-2 py-1 rounded bg-white hover:bg-slate-200 border border-slate-300 text-[10px] font-bold text-slate-800 cursor-pointer">Só Tarde (5h)</button>
-                    </div>
-                  </div>
+                <div id="cdfDraftBlocksList" class="space-y-2.5"></div>
 
-                  <div id="cdfDraftBlocksList" class="space-y-2 max-h-[340px] overflow-y-auto pr-0.5"></div>
+                <div class="hidden">
+                  <select id="cdfSubjectSelect"></select>
+                  <input id="cdfHoursInput" type="number" value="5" />
+                </div>
 
-                  <div class="hidden">
-                    <select id="cdfSubjectSelect"></select>
-                    <input id="cdfHoursInput" type="number" value="5" />
-                  </div>
-
-                  <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
-                    <span id="cdfDraftSummaryLabel" class="text-[11px] font-bold text-slate-800 mono-num">0h válidas para lançar</span>
-                    <button type="button" id="btnSalvarCdf" class="h-9 px-4 rounded-lg bg-[#DA291C] hover:bg-[#B01E14] text-white font-bold text-xs uppercase cursor-pointer transition shadow-2xs">Confirmar e Lançar Horas</button>
-                  </div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-300 flex flex-wrap items-center justify-between gap-2">
+                  <span id="cdfDraftSummaryLabel" class="text-xs font-extrabold text-slate-900 mono-num">0h no dia</span>
+                  <button type="button" id="btnSalvarCdf" class="h-9 px-5 rounded-lg bg-[#DA291C] hover:bg-[#B01E14] text-white font-bold text-xs uppercase cursor-pointer transition shadow-2xs">
+                    Lançar CDF
+                  </button>
                 </div>
               </div>
 
@@ -12379,9 +12425,14 @@ Dica: Se você apenas lançou notas erradas em uma matéria oficial (como TFM 2)
     function isCurrentUserModerator() {
       return state.currentUser === 'LINHARES' || state.currentUser === 'RANIERY';
     }
-    function canCurrentUserLaunchCdf() {
+    function canCurrentUserValidateCdf() {
       if (!state.currentUser) return false;
       if (isCurrentUserModerator()) return true;
+      return typeof isStaffAccount === 'function' && isStaffAccount(state.currentUser);
+    }
+    function canCurrentUserLaunchCdf() {
+      if (!state.currentUser) return false;
+      if (canCurrentUserValidateCdf()) return true;
       const xer = getXerifeSemana();
       return !!xer && state.currentUser === xer;
     }
@@ -12618,7 +12669,7 @@ Dica: Se você apenas lançou notas erradas em uma matéria oficial (como TFM 2)
 
           histEl.querySelectorAll('.btn-view-cdf-photo').forEach(btn => {
             btn.addEventListener('click', () => {
-              openPautaViewer(btn.getAttribute('data-cdf-title'), btn.getAttribute('data-cdf-url'));
+              openPautaViewerModal(btn.getAttribute('data-cdf-title'), btn.getAttribute('data-cdf-url'));
             });
           });
           histEl.querySelectorAll('.btn-del-cdf-log').forEach(btn => {
@@ -13053,7 +13104,6 @@ Dica: Se você apenas lançou notas erradas em uma matéria oficial (como TFM 2)
     let cdfDraftBlocks = [];
     let cdfYearFilter = '2';
     const cdfPhotoState = {
-      dataUrl: '',
       rotation: 0,
       zoom: 100,
       contrast: false,
@@ -13118,46 +13168,54 @@ Dica: Se você apenas lançou notas erradas em uma matéria oficial (como TFM 2)
       return comp ? Number(comp.id) : 0;
     }
 
-    function findSubjectByQuickSearch(queryStr) {
-      const q = normalizeCdfStr(queryStr);
+    function findSubjectByText(rawText) {
+      const q = normalizeCdfStr(rawText);
       if (!q) return 0;
       const pool = getFilteredCdfSubjects();
       const all = getAllMatrixSubjects();
-      const parts = q.split(/\s+/).filter(Boolean);
-      const expanded = parts.map(p => CDF_ABBREV_MAP[p] || p).join(' ');
 
-      const searchIn = (list) => {
-        // Check roman numeral / number at end (e.g. "tfm iii", "pcif i", "salvamento aquatico ii")
-        let best = null;
+      const matchIn = (list) => {
+        let bestId = 0;
         let bestScore = 0;
         for (const s of list) {
           const nm = normalizeCdfStr(s.name);
           let score = 0;
-          if (nm === expanded || nm === q) score += 100;
-          if (nm.includes(expanded)) score += 60;
-          if (nm.includes(q)) score += 50;
-          const toks = expanded.split(/\s+/).filter(Boolean);
-          let matchedToks = 0;
-          for (const t of toks) {
-            if (nm.includes(t)) matchedToks++;
+          if (q.includes(nm)) score += 90;
+          // Check abbreviations
+          for (const [abbr, full] of Object.entries(CDF_ABBREV_MAP)) {
+            if (new RegExp(`\\b${abbr}\\b`, 'i').test(q) && nm.includes(full)) {
+              score += 75;
+            }
           }
-          if (toks.length > 0) score += Math.round((matchedToks / toks.length) * 40);
-          if (score > bestScore && score >= 40) {
+          // Word overlap
+          const words = nm.split(/\s+/).filter(w => w.length >= 4);
+          let hits = 0;
+          for (const w of words) {
+            if (q.includes(w)) hits++;
+          }
+          if (words.length > 0 && hits > 0) {
+            score += Math.round((hits / words.length) * 60);
+          }
+          // Roman numeral bonus (I, II, III, IV)
+          const romMatch = nm.match(/\b(iv|iii|ii|i)\b$/);
+          if (romMatch && new RegExp(`\\b${romMatch[1]}\\b`, 'i').test(q)) {
+            score += 18;
+          }
+          if (score > bestScore && score >= 45) {
             bestScore = score;
-            best = s;
+            bestId = Number(s.id);
           }
         }
-        return best ? Number(best.id) : 0;
+        return bestId;
       };
-
-      return searchIn(pool) || searchIn(all);
+      return matchIn(pool) || matchIn(all);
     }
 
     function ensureDefaultCdfDraftBlocks() {
       if (Array.isArray(cdfDraftBlocks) && cdfDraftBlocks.length > 0) return;
       cdfDraftBlocks = [
-        { turno: 'Manhã', tempos: '1º ao 5º', query: '', subjectId: 0, hours: 5, ignorar: false, sendOverflowToComp: false },
-        { turno: 'Tarde', tempos: '6º ao 10º', query: '', subjectId: 0, hours: 5, ignorar: false, sendOverflowToComp: false }
+        { turno: 'Manhã', subjectId: 0, hours: 5, ignorar: false, sendOverflowToComp: false },
+        { turno: 'Tarde', subjectId: 0, hours: 5, ignorar: false, sendOverflowToComp: false }
       ];
     }
 
@@ -13166,9 +13224,7 @@ Dica: Se você apenas lançou notas erradas em uma matéria oficial (como TFM 2)
       const wrapEl = document.getElementById('cdfPhotoCanvasWrapper');
       const phEl = document.getElementById('cdfPhotoPlaceholder');
       const barEl = document.getElementById('cdfPhotoControlsBar');
-      const btnL = document.getElementById('btnCdfRotateLeft');
-      const btnR = document.getElementById('btnCdfRotateRight');
-      const btnC = document.getElementById('btnCdfContrast');
+      const btnOcr = document.getElementById('btnCdfLocalOcr');
       const zoomVal = document.getElementById('cdfPhotoZoomVal');
       const zoomRange = document.getElementById('cdfPhotoZoomRange');
 
@@ -13179,7 +13235,7 @@ Dica: Se você apenas lançou notas erradas em uma matéria oficial (como TFM 2)
         barEl.classList.toggle('hidden', !hasImg);
         barEl.classList.toggle('flex', hasImg);
       }
-      [btnL, btnR, btnC].forEach(b => { if (b) b.disabled = !hasImg; });
+      if (btnOcr) btnOcr.disabled = !hasImg;
       if (zoomVal) zoomVal.textContent = `${cdfPhotoState.zoom}%`;
       if (zoomRange) zoomRange.value = String(cdfPhotoState.zoom);
       if (!hasImg || !imgEl || !wrapEl) return;
@@ -13219,9 +13275,7 @@ Dica: Se você apenas lançou notas erradas em uma matéria oficial (como TFM 2)
         if (b.ignorar) return;
         const sid = Number(b.subjectId || 0);
         const h = Math.max(0, Number(b.hours) || 0);
-        if (sid > 0 && h > 0) {
-          draftAccumBySub[sid] = (draftAccumBySub[sid] || 0) + h;
-        }
+        if (sid > 0 && h > 0) draftAccumBySub[sid] = (draftAccumBySub[sid] || 0) + h;
       });
 
       let validHoursTotal = 0;
@@ -13238,78 +13292,58 @@ Dica: Se você apenas lançou notas erradas em uma matéria oficial (como TFM 2)
           ? Math.min(hrs, totalPlannedForSub - remainingBefore)
           : 0;
 
-        if (!blk.ignorar && sid > 0 && hrs > 0) {
-          validHoursTotal += hrs;
-        }
+        if (!blk.ignorar && sid > 0 && hrs > 0) validHoursTotal += hrs;
 
-        // Ensure currently selected subject is always present in dropdown even if year filter changed
         const selectPool = [...filteredSubs];
-        if (subObj && !selectPool.some(x => Number(x.id) === sid)) {
-          selectPool.unshift(subObj);
-        }
+        if (subObj && !selectPool.some(x => Number(x.id) === sid)) selectPool.unshift(subObj);
 
         const optsHtml = [
-          `<option value="0" ${sid === 0 ? 'selected' : ''}>-- Selecionar matéria ou marcar Fora da Grade --</option>`,
+          `<option value="0" ${sid === 0 ? 'selected' : ''}>Selecionar matéria...</option>`,
           ...selectPool.map(s => {
             const tH = Math.round((Number(s.credits) || 0) * HORAS_POR_CREDITO);
             const dH = s.completed ? tH : Math.min(tH, hoursMap[s.id] || 0);
-            return `<option value="${s.id}" ${Number(s.id) === sid ? 'selected' : ''}>${s.year || 1}º Ano — ${escapeHtmlStr(s.name)} (${dH}h/${tH}h)</option>`;
+            return `<option value="${s.id}" ${Number(s.id) === sid ? 'selected' : ''}>${escapeHtmlStr(s.name)} (${dH}h/${tH}h)</option>`;
           })
         ].join('');
 
-        const hourPills = [1, 2, 3, 4, 5].map(v => `
-          <button type="button" ${blk.ignorar ? 'disabled' : ''} onclick="window.SIGABM_CdfReview.setBlockHours(${idx}, ${v})" class="px-2 py-0.5 rounded text-[10px] font-bold mono-num cursor-pointer ${hrs === v && !blk.ignorar ? 'bg-slate-900 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300'} disabled:opacity-40">${v}h</button>
-        `).join('');
-
         return `
-          <div class="p-2.5 rounded-lg bg-white border ${blk.ignorar ? 'border-slate-200 opacity-75' : 'border-slate-300'} space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-1.5">
-              <div class="flex items-center gap-1.5">
-                <select onchange="window.SIGABM_CdfReview.setBlockTurno(${idx}, this.value)" class="h-6 px-1.5 rounded bg-slate-900 text-white font-bold text-[10px] cursor-pointer">
-                  <option value="Manhã" ${blk.turno === 'Manhã' ? 'selected' : ''}>Manhã</option>
-                  <option value="Tarde" ${blk.turno === 'Tarde' ? 'selected' : ''}>Tarde</option>
-                </select>
-                <span class="font-bold text-slate-600 text-[10.5px]">${escapeHtmlStr(blk.tempos || '')}</span>
+          <div class="p-3 rounded-xl bg-white border ${blk.ignorar ? 'border-slate-200 bg-slate-50/70 opacity-75' : 'border-slate-300'} space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-slate-900 text-white font-bold text-[10px] uppercase">${escapeHtmlStr(blk.turno || 'Turno')}</span>
+                ${!blk.ignorar && hrs >= 2 ? `<button type="button" onclick="window.SIGABM_CdfReview.splitBlock(${idx})" class="text-[10.5px] font-bold text-slate-600 hover:text-[#DA291C] underline cursor-pointer">Dividir turno</button>` : ''}
               </div>
-              <div class="flex items-center gap-1.5">
-                <button type="button" onclick="window.SIGABM_CdfReview.toggleOutOfGrid(${idx})" class="px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer border ${blk.ignorar ? 'bg-amber-100 border-amber-400 text-amber-950' : 'bg-slate-50 hover:bg-slate-100 border-slate-300 text-slate-700'}">
-                  ${blk.ignorar ? 'Fora da Grade (Não contar)' : 'Fora da Grade'}
-                </button>
-                <button type="button" onclick="window.SIGABM_CdfReview.removeBlock(${idx})" class="px-1.5 py-0.5 rounded text-[#DA291C] hover:bg-red-50 font-bold text-[11px] cursor-pointer" title="Remover bloco">✕</button>
+              <div class="flex items-center gap-2">
+                <label class="inline-flex items-center gap-1 text-[10.5px] font-bold text-slate-600 cursor-pointer">
+                  <input type="checkbox" ${blk.ignorar ? 'checked' : ''} onchange="window.SIGABM_CdfReview.toggleOutOfGrid(${idx})" class="w-3.5 h-3.5 rounded" />
+                  <span>Não conta</span>
+                </label>
+                ${cdfDraftBlocks.length > 1 ? `<button type="button" onclick="window.SIGABM_CdfReview.removeBlock(${idx})" class="text-slate-400 hover:text-[#DA291C] font-bold text-xs cursor-pointer" title="Remover">✕</button>` : ''}
               </div>
             </div>
 
-            <!-- Busca rápida por sigla ou nome (ex: PCIF I, TFM III, Salvamento Aquático II) -->
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-1.5">
-              <div class="sm:col-span-4">
-                <input type="text" value="${escapeHtmlStr(blk.query || '')}" ${blk.ignorar ? 'disabled' : ''} oninput="window.SIGABM_CdfReview.quickMatchBlock(${idx}, this.value)" placeholder="Sigla (PCIF, TFM...)" class="w-full h-8 bg-slate-50 border border-slate-300 rounded-lg px-2 text-[11px] font-semibold text-slate-900 disabled:bg-slate-100" />
-              </div>
-              <div class="sm:col-span-8">
-                <select ${blk.ignorar ? 'disabled' : ''} onchange="window.SIGABM_CdfReview.setBlockSubject(${idx}, this.value)" class="w-full h-8 bg-slate-50 border border-slate-300 rounded-lg px-2 text-xs font-bold text-slate-900 cursor-pointer disabled:bg-slate-100">
+            ${blk.ignorar ? `
+              <div class="text-[11px] text-slate-500 italic">Disposição da CD/CE, Desporto ou atividade fora da grade (não entra na carga).</div>
+            ` : `
+              <div class="flex items-center gap-2">
+                <select onchange="window.SIGABM_CdfReview.setBlockSubject(${idx}, this.value)" class="flex-1 min-w-0 h-9 bg-slate-50 border border-slate-300 rounded-lg px-2.5 text-xs font-bold text-slate-900 cursor-pointer">
                   ${optsHtml}
                 </select>
+                <div class="inline-flex items-center border border-slate-300 rounded-lg bg-slate-50 shrink-0 overflow-hidden">
+                  <button type="button" onclick="window.SIGABM_CdfReview.stepHours(${idx}, -1)" class="w-7 h-9 font-extrabold text-slate-800 hover:bg-slate-200 cursor-pointer">−</button>
+                  <span class="px-2 text-xs font-extrabold mono-num text-slate-950">${hrs}h</span>
+                  <button type="button" onclick="window.SIGABM_CdfReview.stepHours(${idx}, 1)" class="w-7 h-9 font-extrabold text-slate-800 hover:bg-slate-200 cursor-pointer">+</button>
+                </div>
               </div>
-            </div>
-
-            <!-- Botões de horas em 1 toque + campo manual -->
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-1 flex-wrap">
-                <span class="text-[10px] font-bold text-slate-600 uppercase mr-0.5">Carga:</span>
-                ${hourPills}
-              </div>
-              <div class="flex items-center gap-1">
-                <input type="number" min="0" max="12" step="1" value="${hrs}" ${blk.ignorar ? 'disabled' : ''} onchange="window.SIGABM_CdfReview.setBlockHours(${idx}, this.value)" class="w-14 h-7 bg-slate-50 border border-slate-300 rounded px-1.5 text-xs font-bold mono-num text-slate-900 text-center disabled:bg-slate-100" />
-                <span class="text-[11px] font-bold text-slate-600">h</span>
-              </div>
-            </div>
+            `}
 
             ${overflowHours > 0 ? `
-              <div class="p-2 rounded bg-amber-50 border border-amber-300 text-[11px] text-amber-950 flex flex-wrap items-center justify-between gap-2">
-                <span><strong>Carga excedente:</strong> ${overflowHours}h acima do previsto (${remainingBefore}h restantes).</span>
+              <div class="p-2 rounded-lg bg-amber-50 border border-amber-300 text-[11px] text-amber-950 flex flex-wrap items-center justify-between gap-2">
+                <span><strong>+${overflowHours}h excedentes</strong> (restam ${remainingBefore}h na grade).</span>
                 ${compId > 0 ? `
                   <label class="inline-flex items-center gap-1.5 font-bold cursor-pointer">
                     <input type="checkbox" ${blk.sendOverflowToComp ? 'checked' : ''} onchange="window.SIGABM_CdfReview.setBlockOverflowComp(${idx}, this.checked)" class="w-3.5 h-3.5 rounded" />
-                    <span>Enviar ${overflowHours}h p/ Ativ. Complementares</span>
+                    <span>Enviar p/ Ativ. Complementares</span>
                   </label>
                 ` : ''}
               </div>
@@ -13318,65 +13352,29 @@ Dica: Se você apenas lançou notas erradas em uma matéria oficial (como TFM 2)
         `;
       }).join('');
 
-      if (sumEl) sumEl.textContent = `${validHoursTotal}h válidas para lançar`;
+      if (sumEl) sumEl.textContent = `${validHoursTotal}h para lançar`;
     }
 
     window.SIGABM_CdfReview = {
-      applyPreset(mode) {
-        if (mode === 'padrao') {
-          cdfDraftBlocks = [
-            { turno: 'Manhã', tempos: '1º ao 5º', query: '', subjectId: 0, hours: 5, ignorar: false, sendOverflowToComp: false },
-            { turno: 'Tarde', tempos: '6º ao 10º', query: '', subjectId: 0, hours: 5, ignorar: false, sendOverflowToComp: false }
-          ];
-        } else if (mode === 'manha_div') {
-          cdfDraftBlocks = [
-            { turno: 'Manhã', tempos: '1º ao 3º', query: '', subjectId: 0, hours: 3, ignorar: false, sendOverflowToComp: false },
-            { turno: 'Manhã', tempos: '4º e 5º', query: '', subjectId: 0, hours: 2, ignorar: false, sendOverflowToComp: false },
-            { turno: 'Tarde', tempos: '6º ao 10º', query: '', subjectId: 0, hours: 5, ignorar: false, sendOverflowToComp: false }
-          ];
-        } else if (mode === 'tarde_div') {
-          cdfDraftBlocks = [
-            { turno: 'Manhã', tempos: '1º ao 5º', query: '', subjectId: 0, hours: 5, ignorar: false, sendOverflowToComp: false },
-            { turno: 'Tarde', tempos: '6º ao 8º', query: '', subjectId: 0, hours: 3, ignorar: false, sendOverflowToComp: false },
-            { turno: 'Tarde', tempos: '9º e 10º', query: '', subjectId: 0, hours: 2, ignorar: false, sendOverflowToComp: false }
-          ];
-        } else if (mode === 'so_manha') {
-          cdfDraftBlocks = [
-            { turno: 'Manhã', tempos: '1º ao 5º', query: '', subjectId: 0, hours: 5, ignorar: false, sendOverflowToComp: false }
-          ];
-        } else if (mode === 'so_tarde') {
-          cdfDraftBlocks = [
-            { turno: 'Tarde', tempos: '6º ao 10º', query: '', subjectId: 0, hours: 5, ignorar: false, sendOverflowToComp: false }
-          ];
-        }
-        renderCdfDraftBlocks();
-      },
-      addBlock() {
-        ensureDefaultCdfDraftBlocks();
-        cdfDraftBlocks.push({
-          turno: 'Tarde',
-          tempos: 'Tempo extra',
-          query: '',
+      splitBlock(idx) {
+        const blk = cdfDraftBlocks[idx];
+        if (!blk) return;
+        const h1 = blk.hours >= 5 ? 3 : Math.max(1, Math.floor(blk.hours / 2));
+        const h2 = Math.max(1, blk.hours - h1);
+        blk.hours = h1;
+        cdfDraftBlocks.splice(idx + 1, 0, {
+          turno: blk.turno,
           subjectId: 0,
-          hours: 2,
+          hours: h2,
           ignorar: false,
           sendOverflowToComp: false
         });
-        renderCdfDraftBlocks();
-      },
-      clearBlocks() {
-        cdfDraftBlocks = [];
-        ensureDefaultCdfDraftBlocks();
         renderCdfDraftBlocks();
       },
       removeBlock(idx) {
         cdfDraftBlocks.splice(idx, 1);
         ensureDefaultCdfDraftBlocks();
         renderCdfDraftBlocks();
-      },
-      setBlockTurno(idx, val) {
-        if (!cdfDraftBlocks[idx]) return;
-        cdfDraftBlocks[idx].turno = val === 'Tarde' ? 'Tarde' : 'Manhã';
       },
       toggleOutOfGrid(idx) {
         if (!cdfDraftBlocks[idx]) return;
@@ -13387,36 +13385,234 @@ Dica: Se você apenas lançou notas erradas em uma matéria oficial (como TFM 2)
         }
         renderCdfDraftBlocks();
       },
-      quickMatchBlock(idx, val) {
-        if (!cdfDraftBlocks[idx]) return;
-        cdfDraftBlocks[idx].query = val;
-        const matched = findSubjectByQuickSearch(val);
-        if (matched > 0) {
-          cdfDraftBlocks[idx].subjectId = matched;
-          cdfDraftBlocks[idx].ignorar = false;
-          // Update only the select inside this block to keep typing smooth without losing focus
-          const listEl = document.getElementById('cdfDraftBlocksList');
-          const card = listEl && listEl.children ? listEl.children[idx] : null;
-          const sel = card ? card.querySelectorAll('select')[1] : null;
-          if (sel) sel.value = String(matched);
-        }
-      },
       setBlockSubject(idx, val) {
         if (!cdfDraftBlocks[idx]) return;
-        const sid = Number(val || 0);
-        cdfDraftBlocks[idx].subjectId = sid;
+        cdfDraftBlocks[idx].subjectId = Number(val || 0);
         cdfDraftBlocks[idx].ignorar = false;
         renderCdfDraftBlocks();
       },
-      setBlockHours(idx, val) {
+      stepHours(idx, delta) {
         if (!cdfDraftBlocks[idx]) return;
-        cdfDraftBlocks[idx].hours = Math.max(0, parseInt(val || '0', 10) || 0);
+        cdfDraftBlocks[idx].hours = Math.max(1, Math.min(10, (Number(cdfDraftBlocks[idx].hours) || 5) + delta));
         renderCdfDraftBlocks();
       },
       setBlockOverflowComp(idx, checked) {
         if (!cdfDraftBlocks[idx]) return;
         cdfDraftBlocks[idx].sendOverflowToComp = !!checked;
         renderCdfDraftBlocks();
+      }
+    };
+
+    async function runLocalCdfOcrPreRead() {
+      const btn = document.getElementById('btnCdfLocalOcr');
+      const statusEl = document.getElementById('cdfOcrStatusLabel');
+      const imgEl = document.getElementById('cdfPhotoPreviewImg');
+      if (!cdfPhotoState.baseImg || !imgEl || !window.Tesseract) {
+        showToast('Anexe a foto do CDF primeiro.');
+        return;
+      }
+
+      if (btn) { btn.disabled = true; btn.textContent = 'Lendo...'; }
+      if (statusEl) { statusEl.classList.remove('hidden'); statusEl.textContent = 'Lendo data e turnos da foto...'; }
+
+      try {
+        const res = await window.Tesseract.recognize(imgEl.src, 'por');
+        const fullText = String((res && res.data && res.data.text) || '');
+
+        // 1. Pre-fill date (DD/MM/AAAA or DD.MM.AAAA or DD/MM/AA)
+        const dtMatch = fullText.match(/\b(0?[1-9]|[12]\d|3[01])\s*[\/\.\-]\s*(0?[1-9]|1[0-2])\s*[\/\.\-]\s*(20\d{2}|\d{2})\b/);
+        if (dtMatch) {
+          const dd = String(dtMatch[1]).padStart(2, '0');
+          const mm = String(dtMatch[2]).padStart(2, '0');
+          const yyyy = dtMatch[3].length === 2 ? '20' + dtMatch[3] : dtMatch[3];
+          const dateInp = document.getElementById('cdfDateInput');
+          if (dateInp) dateInp.value = `${yyyy}-${mm}-${dd}`;
+        }
+
+        // 2. Split text roughly into Morning (top half) and Afternoon (bottom half)
+        const lines = fullText.split(/\r?\n/).filter(l => l.trim().length > 1);
+        const mid = Math.max(1, Math.floor(lines.length / 2));
+        const morningTxt = lines.slice(0, mid).join(' ');
+        const afternoonTxt = lines.slice(mid).join(' ');
+
+        const outOfGridRe = /\b(disposic|desporto|palestra|planop|formatura)\b/i;
+        const mSub = findSubjectByText(morningTxt);
+        const aSub = findSubjectByText(afternoonTxt);
+
+        cdfDraftBlocks = [
+          {
+            turno: 'Manhã',
+            subjectId: mSub,
+            hours: 5,
+            ignorar: !mSub && outOfGridRe.test(morningTxt),
+            sendOverflowToComp: false
+          },
+          {
+            turno: 'Tarde',
+            subjectId: aSub,
+            hours: 5,
+            ignorar: !aSub && outOfGridRe.test(afternoonTxt),
+            sendOverflowToComp: false
+          }
+        ];
+        renderCdfDraftBlocks();
+        if (statusEl) {
+          const foundCount = (mSub ? 1 : 0) + (aSub ? 1 : 0);
+          statusEl.textContent = foundCount > 0
+            ? 'Pré-leitura concluída. Confira os campos ao lado e ajuste se necessário.'
+            : 'Letra cursiva não identificada automaticamente. Selecione as matérias ao lado.';
+        }
+      } catch (err) {
+        if (statusEl) statusEl.textContent = 'Não foi possível pré-ler esta foto. Selecione as matérias ao lado.';
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Pré-Ler Foto'; }
+      }
+    }
+
+    // Controlador da Sub-aba 2 em Disciplinas (Opção A: Controle de Carga Horária e CDFs para CE + Consulta Geral)
+    window.SIGABM_DiscCdf = {
+      activeSubTab: 'matriz',
+      setSubTab(tab) {
+        this.activeSubTab = tab === 'cdf' ? 'cdf' : 'matriz';
+        const pMat = document.getElementById('disciplinasSubPanelMatriz');
+        const pCdf = document.getElementById('disciplinasSubPanelCdf');
+        const bMat = document.getElementById('btnDiscSubMatriz');
+        const bCdf = document.getElementById('btnDiscSubCdf');
+        if (pMat) pMat.classList.toggle('hidden', this.activeSubTab !== 'matriz');
+        if (pCdf) pCdf.classList.toggle('hidden', this.activeSubTab !== 'cdf');
+        if (bMat && bCdf) {
+          const on = 'px-3.5 py-2 rounded-lg text-xs font-extrabold bg-slate-900 text-white border-b-2 border-[#DA291C] cursor-pointer transition';
+          const off = 'px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 cursor-pointer transition';
+          bMat.className = this.activeSubTab === 'matriz' ? on : off;
+          bCdf.className = this.activeSubTab === 'cdf' ? on : off;
+        }
+        if (this.activeSubTab === 'cdf') this.render();
+      },
+      toggleVerifyCe(cdfId) {
+        if (!canCurrentUserValidateCdf()) {
+          showToast('Apenas Coordenação de Ensino e Moderadores podem conferir.');
+          return;
+        }
+        const logs = getCdfLogs();
+        const item = logs.find(x => x.id === cdfId);
+        if (!item) return;
+        item.verifiedCe = !item.verifiedCe;
+        item.verifiedBy = item.verifiedCe ? (state.currentUser || 'CE') : '';
+        saveCdfLogs(logs);
+        this.render();
+        syncPushToCloud(true);
+        showToast(item.verifiedCe ? 'CDF conferido pela CE.' : 'Conferência removida.');
+      },
+      exportCsv() {
+        const logs = getCdfLogs();
+        const rows = [['Data', 'Disciplina', 'Horas', 'Lancado_Por', 'Conferido_CE', 'Anexo_URL']];
+        logs.forEach(c => {
+          rows.push([
+            c.date || '',
+            String(c.subjectName || '').replace(/;/g, ','),
+            String(c.hours || 0),
+            c.author || '',
+            c.verifiedCe ? `Sim (${c.verifiedBy || 'CE'})` : 'Pendente',
+            c.photoUrl || ''
+          ]);
+        });
+        const csv = '\uFEFF' + rows.map(r => r.join(';')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `SIGABM_Controle_CDF_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+      },
+      render() {
+        const logs = getCdfLogs();
+        const canVal = canCurrentUserValidateCdf();
+        const canLaunch = canCurrentUserLaunchCdf();
+
+        const btnGo = document.getElementById('btnCeGoLaunchCdf');
+        if (btnGo) btnGo.classList.toggle('hidden', !canLaunch);
+
+        const pendingCeCount = logs.filter(c => !c.verifiedCe).length;
+        const badgeEl = document.getElementById('discCdfPendingCeBadge');
+        if (badgeEl) {
+          badgeEl.textContent = `${pendingCeCount} aguardando CE`;
+          badgeEl.classList.toggle('hidden', pendingCeCount === 0);
+        }
+
+        // Semáforo de Disciplinas Próximas do Encerramento (<= 10h restantes)
+        const hoursMap = getLoggedHoursBySubjectId();
+        const allSubs = getAllMatrixSubjects();
+        const closingSubs = allSubs.filter(s => {
+          if (s.completed) return false;
+          const cap = Math.round((Number(s.credits) || 0) * HORAS_POR_CREDITO);
+          const done = hoursMap[s.id] || 0;
+          const rem = cap - done;
+          return done > 0 && rem <= 10;
+        });
+
+        const alertCard = document.getElementById('ceClosingAlertsCard');
+        const alertList = document.getElementById('ceClosingAlertsList');
+        if (alertCard && alertList) {
+          alertCard.classList.toggle('hidden', closingSubs.length === 0);
+          alertList.innerHTML = closingSubs.map(s => {
+            const cap = Math.round((Number(s.credits) || 0) * HORAS_POR_CREDITO);
+            const done = hoursMap[s.id] || 0;
+            const rem = Math.max(0, cap - done);
+            return `
+              <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <strong class="text-slate-950 block truncate">${escapeHtmlStr(s.name)}</strong>
+                  <span class="text-[10.5px] text-amber-900 font-bold mono-num">${done}h / ${cap}h</span>
+                </div>
+                <span class="px-2 py-0.5 rounded bg-amber-200 text-amber-950 font-extrabold text-[10px] shrink-0">${rem === 0 ? 'Fechada' : `Faltam ${rem}h`}</span>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const q = normalizeCdfStr(document.getElementById('ceCdfSearchInput')?.value || '');
+        const st = document.getElementById('ceCdfStatusFilter')?.value || 'all';
+        const filtered = logs.filter(c => {
+          if (st === 'pending' && c.verifiedCe) return false;
+          if (st === 'verified' && !c.verifiedCe) return false;
+          if (!q) return true;
+          return normalizeCdfStr(`${c.date} ${c.subjectName} ${c.author}`).includes(q);
+        });
+
+        const totalH = filtered.reduce((acc, c) => acc + (Number(c.hours) || 0), 0);
+        const totEl = document.getElementById('ceCdfTotalHoursPill');
+        if (totEl) totEl.textContent = `${totalH}h (${filtered.length} registros)`;
+
+        const listEl = document.getElementById('ceCdfHistoryList');
+        if (!listEl) return;
+        if (filtered.length === 0) {
+          listEl.innerHTML = '<p class="text-slate-500 py-3 text-center">Nenhum registro de CDF encontrado.</p>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(c => `
+          <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <strong class="text-slate-950">${escapeHtmlStr(c.subjectName || '')}</strong>
+                <span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-900 font-bold mono-num text-[10px]">+${c.hours}h</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${c.verifiedCe ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}">
+                  ${c.verifiedCe ? `Conferido CE` : 'Aguardando CE'}
+                </span>
+              </div>
+              <span class="text-slate-600 text-[11px] mono-num">${escapeHtmlStr(c.date || '')} • Lançado por ${escapeHtmlStr(c.author || '')}</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${c.photoUrl ? `<button type="button" data-ce-cdf-url="${c.photoUrl}" data-ce-cdf-title="CDF ${escapeHtmlStr(c.date || '')} — ${escapeHtmlStr(c.subjectName || '')}" class="btn-ce-view-cdf px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white font-bold text-[10px] cursor-pointer">Ver CDF</button>` : '<span class="text-[10px] text-slate-400">Sem anexo</span>'}
+              ${canVal ? `<button type="button" onclick="window.SIGABM_DiscCdf.toggleVerifyCe('${c.id}')" class="px-2.5 py-1 rounded border font-bold text-[10px] cursor-pointer ${c.verifiedCe ? 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100' : 'bg-emerald-700 border-emerald-700 text-white hover:bg-emerald-800'}">${c.verifiedCe ? 'Desmarcar' : 'Conferir CE'}</button>` : ''}
+            </div>
+          </div>
+        `).join('');
+
+        listEl.querySelectorAll('.btn-ce-view-cdf').forEach(btn => {
+          btn.addEventListener('click', () => {
+            openPautaViewerModal(btn.getAttribute('data-ce-cdf-title'), btn.getAttribute('data-ce-cdf-url'));
+          });
+        });
       }
     };
 
@@ -13429,15 +13625,13 @@ Dica: Se você apenas lançou notas erradas em uma matéria oficial (como TFM 2)
         renderCdfDraftBlocks();
       });
 
-      document.getElementById('btnAddCdfBlock')?.addEventListener('click', () => window.SIGABM_CdfReview.addBlock());
-      document.getElementById('btnClearCdfBlocks')?.addEventListener('click', () => window.SIGABM_CdfReview.clearBlocks());
+      document.getElementById('btnCdfLocalOcr')?.addEventListener('click', () => runLocalCdfOcrPreRead());
 
-      // Foto do CDF: preview local com rotação, zoom, contraste e foco Manhã/Tarde
       document.getElementById('cdfPhotoInput')?.addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         if (!file.type.startsWith('image/')) {
-          showToast('Arquivo anexado. Pré-visualização direta disponível para fotos (JPG/PNG).');
+          showToast('Arquivo anexado.');
           return;
         }
         const rd = new FileReader();
@@ -13479,20 +13673,7 @@ Dica: Se você apenas lançou notas erradas em uma matéria oficial (como TFM 2)
         cdfPhotoState.zoom = Math.max(100, Math.min(350, parseInt(e.target.value, 10) || 100));
         renderCdfPhotoCanvas();
       });
-      document.getElementById('btnCdfFocusManha')?.addEventListener('click', () => {
-        cdfPhotoState.zoom = 170;
-        renderCdfPhotoCanvas();
-        const box = document.getElementById('cdfPhotoPreviewContainer');
-        if (box) { box.scrollTop = Math.round(box.scrollHeight * 0.12); box.scrollLeft = 0; }
-      });
-      document.getElementById('btnCdfFocusTarde')?.addEventListener('click', () => {
-        cdfPhotoState.zoom = 170;
-        renderCdfPhotoCanvas();
-        const box = document.getElementById('cdfPhotoPreviewContainer');
-        if (box) { box.scrollTop = Math.round(box.scrollHeight * 0.50); box.scrollLeft = 0; }
-      });
 
-      // Arrastar com mouse no quadro do CDF
       const boxEl = document.getElementById('cdfPhotoPreviewContainer');
       if (boxEl) {
         let dragging = false, sx = 0, sy = 0, sl = 0, st = 0;
@@ -16946,6 +17127,7 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
 
     function renderStatsTab() {
       renderAcademicProgressBanner();
+      if (window.SIGABM_DiscCdf) window.SIGABM_DiscCdf.render();
       const isFocus = state.viewMode === 'focus';
       const subs = getSubjectsByYear(state.yearScope);
       const cdfHoursMap = getLoggedHoursBySubjectId();
