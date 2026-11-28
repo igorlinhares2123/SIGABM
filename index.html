@@ -216,7 +216,7 @@
       vertical-align: middle;
     }
     .rn-grade-table thead th {
-      background: #e6e6e6;
+      background: #ffffff;
       color: #000000;
       font-weight: 700;
       font-size: 9.8px;
@@ -224,11 +224,14 @@
       padding: 9px 3px;
       border-bottom: 1.5px solid #000000;
     }
+    .rn-grade-table thead th:last-child {
+      background: #f3f4f6;
+    }
     .rn-grade-table td.rn-meal-lbl {
       text-align: left;
       font-weight: 700;
       padding-left: 9px;
-      background: #f5f5f5;
+      background: #ffffff;
       color: #000000;
       font-size: 10.2px;
     }
@@ -245,20 +248,20 @@
       font-weight: 700;
     }
     .rn-grade-table td.rn-sum-col {
-      background: #ebebeb;
+      background: #f3f4f6;
       font-weight: 700;
       font-size: 11px;
       color: #000000;
     }
     .rn-grade-table tr.rn-total-row td {
-      background: #ebebeb;
+      background: #f3f4f6;
       font-weight: 700;
       font-size: 11px;
       color: #000000;
       border-top: 1.5px solid #000000;
     }
     .rn-grade-table tr.rn-total-row td.rn-grand-total {
-      background: #ebebeb;
+      background: #f3f4f6;
       color: #000000;
       font-weight: 700;
       font-size: 11px;
@@ -16528,12 +16531,13 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
           .rn-mivic-banner { margin-top: 22px; margin-bottom: 12px; text-align: center; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 10.5pt; font-weight: 700; text-transform: uppercase; color: #000000; }
           .rn-grade-table { width: 100%; border-collapse: collapse; margin-top: 8px; table-layout: fixed; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 10pt; color: #000000; }
           .rn-grade-table th, .rn-grade-table td { border: 1px solid #000000; padding: 13px 4px; text-align: center; vertical-align: middle; color: #000000; }
-          .rn-grade-table thead th { background: #e6e6e6; color: #000000; font-weight: 700; font-size: 9pt; padding: 11px 3px; border-bottom: 1.5px solid #000000; }
-          .rn-grade-table td.rn-meal-lbl { text-align: left; font-weight: 700; padding-left: 10px; background: #f5f5f5; font-size: 9.8pt; }
+          .rn-grade-table thead th { background: #ffffff; color: #000000; font-weight: 700; font-size: 9pt; padding: 11px 3px; border-bottom: 1.5px solid #000000; }
+          .rn-grade-table thead th:last-child { background: #f3f4f6; }
+          .rn-grade-table td.rn-meal-lbl { text-align: left; font-weight: 700; padding-left: 10px; background: #ffffff; font-size: 9.8pt; }
           .rn-grade-table td.rn-cell-click { background: #ffffff; font-weight: 400; font-size: 10.5pt; }
-          .rn-grade-table td.rn-sum-col { background: #ebebeb; font-weight: 700; font-size: 10.5pt; }
-          .rn-grade-table tr.rn-total-row td { background: #ebebeb; font-weight: 700; font-size: 10.5pt; border-top: 1.5px solid #000000; }
-          .rn-grade-table tr.rn-total-row td.rn-grand-total { background: #ebebeb; color: #000000; font-weight: 700; font-size: 10.5pt; }
+          .rn-grade-table td.rn-sum-col { background: #f3f4f6; font-weight: 700; font-size: 10.5pt; }
+          .rn-grade-table tr.rn-total-row td { background: #f3f4f6; font-weight: 700; font-size: 10.5pt; border-top: 1.5px solid #000000; }
+          .rn-grade-table tr.rn-total-row td.rn-grand-total { background: #f3f4f6; color: #000000; font-weight: 700; font-size: 10.5pt; }
           #rnDocObsLine { margin-top: 16px; font-size: 9.5pt; color: #000000; }
           #rnDocFooterResp { padding-top: 46px; text-align: center; font-size: 10pt; color: #000000; }
           .hidden { display: none !important; }
