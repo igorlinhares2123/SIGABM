@@ -2958,6 +2958,7 @@
                   <div class="text-xs font-bold text-slate-800">Nenhum mapa de notas anexado</div>
                   <p class="text-[11px] text-slate-500 max-w-xs">Anexe a foto da pauta e clique em "Pré-Analisar Notas".</p>
                 </div>
+                <iframe id="photoPreviewDriveIframe" src="about:blank" class="hidden w-full h-full border-0 bg-white" allow="autoplay"></iframe>
                 <div id="photoCanvasWrapper" class="hidden relative select-none" style="width: 100%;">
                   <img id="photoPreviewImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Pauta" draggable="false" class="w-full h-auto block select-none pointer-events-none" />
                 </div>
@@ -3089,27 +3090,18 @@
           <!-- Populated dynamically via JS -->
         </div>
 
-        <!-- Resumo de Progresso da Matriz Curricular -->
-        <div class="bg-white border border-slate-300 rounded-xl p-4 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
-            <h2 class="text-sm font-bold text-slate-900">Matriz Curricular Oficial e Pautas Homologadas</h2>
-            <p class="text-xs text-slate-700" id="curriculumProgressSummaryText">
-              1º Ano CFO: 35 disciplinas concluídas (82 créditos) | 0 disciplinas pendentes
-            </p>
+        <!-- Barra Compacta da Matriz Curricular (Tudo na mesma linha) -->
+        <div class="bg-white border border-slate-300 rounded-xl px-3 py-2 shadow-xs flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <h2 class="text-xs font-extrabold text-slate-950 uppercase whitespace-nowrap">Matriz</h2>
+            <span class="text-[11px] text-slate-600 truncate" id="curriculumProgressSummaryText">1º Ano CFO: 35 disciplinas (82 cr)</span>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="btnOpenMivicGradesExportFromDisc" onclick="window.SIGABM_ExportNotasMivic.openModal()" class="h-8 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs cursor-pointer transition whitespace-nowrap">
-              Planilha Oficial (MIVIC)
+          <div class="flex items-center gap-1.5 flex-1 sm:flex-none justify-end min-w-[200px]">
+            <input id="statsSearchInput" type="text" oninput="renderStatsTab()" placeholder="Pesquisar disciplina..." class="h-8 flex-1 sm:w-52 bg-slate-50 border border-slate-300 rounded-lg px-2.5 text-xs font-semibold text-slate-900 focus:outline-none focus:border-[#DA291C]" />
+            <button type="button" id="btnOpenMivicGradesExportFromDisc" onclick="window.SIGABM_ExportNotasMivic.openModal()" class="h-8 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-[11px] cursor-pointer transition whitespace-nowrap shrink-0">
+              Planilha Oficial
             </button>
-            <select id="statsAreaFilter" class="bg-white border-2 border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 font-bold focus:outline-none focus:border-[#DA291C]">
-              <option value="all">Todos os 6 Eixos de Formação</option>
-              <option value="Operações de Salvamento">Operações de Salvamento</option>
-              <option value="Combate a Incêndio e APH">Combate a Incêndio e APH</option>
-              <option value="Vigor Físico e Doutrina Militar">Vigor Físico e Doutrina Militar</option>
-              <option value="Engenharia, Hidráulica e Exatas">Engenharia, Hidráulica e Exatas</option>
-              <option value="Direito e Legislação">Direito e Legislação</option>
-              <option value="Gestão, Comando e Comunicação">Gestão, Comando e Comunicação</option>
-            </select>
+            <select id="statsAreaFilter" class="hidden"><option value="all">all</option></select>
           </div>
         </div>
 
@@ -5872,7 +5864,7 @@
         <div class="space-y-2 pt-1">
           <button type="button" onclick="window.SIGABM_ExportNotasMivic.exportExcel()" class="w-full py-2.5 px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs uppercase tracking-wide cursor-pointer transition flex items-center justify-between">
             <span>1. Planilha Completa (Excel .xls)</span>
-            <span class="text-[10px] font-semibold text-amber-300">Padrão MIVIC</span>
+            <span class="text-[10px] font-semibold text-amber-300">Excel (.xls)</span>
           </button>
 
           <button type="button" onclick="window.SIGABM_ExportNotasMivic.exportPdf()" class="w-full py-2.5 px-3.5 rounded-xl bg-[#DA291C] hover:bg-[#B01E14] text-white font-bold text-xs uppercase tracking-wide cursor-pointer transition flex items-center justify-between">
@@ -8442,22 +8434,18 @@ Dica: Se você apenas lançou notas erradas em uma matéria oficial (como TFM 2)
             : 'Confira a nota na pauta antes de salvar.';
         }
 
-        // Always reset/load the photo viewer for the selected subject so one subject's photo never leaks into another subject!
-        const customPautaForSub = (sub.pauta_url && sub.pauta_url.startsWith('data:image/')) ? sub.pauta_url : null;
-        let targetPhotoDataUrl = customPautaForSub;
-        if (isTfm2 && state.data.tfm2_pauta_b64) {
-          targetPhotoDataUrl = state.data.tfm2_pauta_b64;
-        } else if (isDef1 && state.data.defesa1_pauta_b64) {
-          targetPhotoDataUrl = state.data.defesa1_pauta_b64;
-        } else if (!targetPhotoDataUrl && isTtci2 && state.data.ttci2_pauta_b64) {
-          targetPhotoDataUrl = state.data.ttci2_pauta_b64;
-        }
+        // Always reset/load the photo viewer for the selected subject (supports base64 images AND Google Drive URLs!)
+        const rawPautaUrl = String(sub.pauta_url || '').trim();
+        const isBase64Img = rawPautaUrl.startsWith('data:image/');
+        const isDriveOrHttp = /^https?:\/\//i.test(rawPautaUrl);
         state.hasNewUploadedPhoto = false;
         const uploadInp = document.getElementById('photoUploadInput');
         if (uploadInp) uploadInp.value = '';
+        const driveIfr = document.getElementById('photoPreviewDriveIframe');
 
-        if (targetPhotoDataUrl) {
-          state.rawUploadedPhotoDataUrl = targetPhotoDataUrl;
+        if (isBase64Img) {
+          if (driveIfr) { driveIfr.classList.add('hidden'); driveIfr.src = 'about:blank'; }
+          state.rawUploadedPhotoDataUrl = rawPautaUrl;
           state.photoRotation = 0;
           state.photoZoom = 100;
           const zRange = document.getElementById('photoZoomRange');
@@ -8467,36 +8455,45 @@ Dica: Se você apenas lançou notas erradas em uma matéria oficial (como TFM 2)
           document.getElementById('photoPlaceholder')?.classList.add('hidden');
           document.getElementById('photoCanvasWrapper')?.classList.remove('hidden');
           const bar = document.getElementById('photoControlsBar');
-          if (bar) {
-            bar.classList.remove('hidden');
-            bar.classList.add('flex');
-          }
+          if (bar) { bar.classList.remove('hidden'); bar.classList.add('flex'); }
           ['btnRunOCR', 'btnToggleContrast', 'btnRotatePhoto', 'btnRotatePhotoLeft', 'btnToggleSharpness'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.disabled = false;
           });
-          const badgeEl = document.getElementById('autoPreFillStatusBadge');
-          if (badgeEl) badgeEl.textContent = 'Foto anexada — clique em "Pré-Analisar e Preencher Notas"';
           const statusEl = document.getElementById('ocrStatusLabel');
           if (statusEl) statusEl.textContent = 'Foto anexada';
           bakeRotatedPhotoToImg(false);
+        } else if (isDriveOrHttp) {
+          state.rawUploadedPhotoDataUrl = null;
+          document.getElementById('photoPlaceholder')?.classList.add('hidden');
+          document.getElementById('photoCanvasWrapper')?.classList.add('hidden');
+          const bar = document.getElementById('photoControlsBar');
+          if (bar) { bar.classList.add('hidden'); bar.classList.remove('flex'); }
+          ['btnRunOCR', 'btnToggleContrast', 'btnRotatePhoto', 'btnRotatePhotoLeft', 'btnToggleSharpness'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.disabled = true;
+          });
+          if (driveIfr) {
+            driveIfr.src = extractDrivePreviewUrl(rawPautaUrl);
+            driveIfr.classList.remove('hidden');
+          }
+          const statusEl = document.getElementById('ocrStatusLabel');
+          if (statusEl) statusEl.textContent = 'Ata no Drive';
         } else {
+          if (driveIfr) { driveIfr.classList.add('hidden'); driveIfr.src = 'about:blank'; }
           state.rawUploadedPhotoDataUrl = null;
           const previewImg = document.getElementById('photoPreviewImg');
           if (previewImg) previewImg.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
           document.getElementById('photoPlaceholder')?.classList.remove('hidden');
           document.getElementById('photoCanvasWrapper')?.classList.add('hidden');
           const bar = document.getElementById('photoControlsBar');
-          if (bar) {
-            bar.classList.add('hidden');
-            bar.classList.remove('flex');
-          }
+          if (bar) { bar.classList.add('hidden'); bar.classList.remove('flex'); }
           ['btnRunOCR', 'btnToggleContrast', 'btnRotatePhoto', 'btnRotatePhotoLeft', 'btnToggleSharpness'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.disabled = true;
           });
           const statusEl = document.getElementById('ocrStatusLabel');
-          if (statusEl) statusEl.textContent = 'Pronto';
+          if (statusEl) statusEl.textContent = 'Sem ata';
         }
       }
       state.stepCurrentIdx = 0;
@@ -9546,18 +9543,7 @@ Dica: Se você apenas lançou notas erradas em uma matéria oficial (como TFM 2)
     }
 
     function resolveEmbeddedPautaImageDataUrl(rawUrl, docTitle) {
-      if (rawUrl && rawUrl.startsWith('data:image/')) return rawUrl;
-      const u = String(rawUrl || '');
-      const t = String(docTitle || '').toUpperCase();
-      if (u.includes('1GXYsqyI80ma62pEt25YR9bMrmPfLlJJE') || t.includes('COMBATE A INCENDIO 2') || t.includes('TTCI II') || t.includes('TTCI 2')) {
-        if (state.data && state.data.ttci2_pauta_b64) return state.data.ttci2_pauta_b64;
-      }
-      if (u.includes('1A8JTpdvV0ZjIfoJBlhBP649tSwfHQSCU') || t.includes('DEFESA PESSOAL I')) {
-        if (state.data && state.data.defesa1_pauta_b64) return state.data.defesa1_pauta_b64;
-      }
-      if (u.includes('18eAuBE7fpW3Qf6sLWl5Oqdc-IHZx53ze') || t.includes('TREINAMENTO FISICO MILITAR 2') || t.includes('TFM 2') || t.includes('TFM II')) {
-        if (state.data && state.data.tfm2_pauta_b64) return state.data.tfm2_pauta_b64;
-      }
+      if (rawUrl && String(rawUrl).startsWith('data:image/')) return rawUrl;
       return null;
     }
 
@@ -17237,8 +17223,9 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
         progTxt.textContent = `${compSubs.length} disciplinas concluídas (${compCr} créditos) | ${pendSubs.length} pendentes (${pendCr} créditos)`;
       }
 
+      const searchQ = normStr(document.getElementById('statsSearchInput')?.value || '');
       const filteredSubs = subs
-        .filter(s => state.statsArea === 'all' || s.area === state.statsArea)
+        .filter(s => !searchQ || normStr(s.name).includes(searchQ) || normStr(s.area || '').includes(searchQ))
         .map(s => ({ ...s, stats: computeSubjectStats(s) }));
 
       document.getElementById('statsSubjectsBody').innerHTML = filteredSubs.map(s => {
@@ -17261,18 +17248,16 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
             ? `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">Em andamento</span>`
             : `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold text-[10px]">Não iniciada</span>`)) + ceBadge;
         const pautaPart = s.pauta_url
-          ? `<div class="inline-flex items-center gap-1.5">
-               <button type="button" data-pauta-title="${s.name}" data-pauta-url="${s.pauta_url}" class="open-pauta-btn btn-tactile inline-flex items-center px-2.5 py-1 rounded-lg text-[#DA291C] text-[11px] font-bold whitespace-nowrap cursor-pointer">Ver Pauta</button>
-               <button type="button" data-dl-pauta-title="Pauta_${s.name}" data-dl-pauta-url="${s.pauta_url}" class="dl-pauta-direct-btn inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold whitespace-nowrap cursor-pointer transition" title="Baixar arquivo original da pauta com a imagem das notas">Baixar</button>
-             </div>`
+          ? `<button type="button" data-pauta-title="${s.name}" data-pauta-url="${s.pauta_url}" class="open-pauta-btn btn-tactile inline-flex items-center px-2.5 py-1 rounded-lg text-[#DA291C] text-[11px] font-bold whitespace-nowrap cursor-pointer">Ver Pauta</button>`
           : `<span class="text-slate-400 text-[11px]">—</span>`;
         const adminActionsPart = state.isAdminUnlocked
-          ? `<div class="inline-flex flex-wrap items-center justify-center gap-1 ml-1">
-               ${s.completed ? `<button type="button" onclick="window.SIGABM_ExportNotasMivic.toggleCeHomolog(${s.id})" class="px-2 py-0.5 rounded ${s.ceStatus === 'homologado' ? 'bg-slate-900 text-white' : 'bg-white hover:bg-slate-100 text-slate-900 border border-slate-300'} font-bold text-[10px] cursor-pointer" title="Confirmar que as notas batem com a ata física">${s.ceStatus === 'homologado' ? 'CE: OK' : 'Homologar CE'}</button>` : ''}
-               ${s.completed ? `<button type="button" onclick="window.SIGABM_ExportNotasMivic.flagCeIssue(${s.id})" class="px-2 py-0.5 rounded bg-white hover:bg-red-50 text-[#DA291C] border border-red-200 font-bold text-[10px] cursor-pointer" title="Sinalizar inconsistência nas notas">Sinalizar</button>` : ''}
-               ${s.completed ? `<button type="button" data-reset-sub="${s.id}" class="reset-sub-btn px-2 py-0.5 rounded bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-[10px] cursor-pointer" title="Zerar notas lançadas por engano e reabrir disciplina">Reabrir</button>` : ''}
-               <button type="button" data-del-sub="${s.id}" class="del-sub-btn px-2 py-0.5 rounded bg-red-50 hover:bg-red-100 text-[#DA291C] border border-red-200 font-bold text-[10px] cursor-pointer" title="Excluir disciplina">Excluir</button>
-             </div>`
+          ? `<select onchange="window.SIGABM_ExportNotasMivic.handleRowAction(${s.id}, this)" class="h-7 bg-slate-50 border border-slate-300 rounded-md px-1.5 text-[10.5px] font-bold text-slate-800 cursor-pointer">
+               <option value="">Ações ▾</option>
+               ${s.completed ? `<option value="homolog">${s.ceStatus === 'homologado' ? 'Remover Homologação CE' : 'Homologar CE (OK)'}</option>` : ''}
+               ${s.completed ? `<option value="flag">Sinalizar Inconsistência</option>` : ''}
+               ${s.completed ? `<option value="reopen">Reabrir Matéria</option>` : ''}
+               <option value="delete">Excluir Matéria</option>
+             </select>`
           : '';
         const pautaBtn = `<div class="flex flex-wrap items-center justify-center gap-1">${pautaPart}${adminActionsPart}</div>`;
         const col5Html = isFocus
@@ -17283,6 +17268,7 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
             <td>
               <span class="font-bold text-slate-950 block">${s.name}</span>
               <span class="text-[11px] text-slate-600 font-medium">${s.area}${s.date ? ' | ' + s.date : ''}</span>
+              ${s.ceStatus === 'inconsistencia' && s.ceNote ? `<span class="block mt-0.5 text-[10.5px] font-bold text-[#DA291C]">Revisão CE: ${String(s.ceNote).replace(/</g, '&lt;')}</span>` : ''}
             </td>
             <td class="text-center">${statusBadge}</td>
             <td class="text-center mono-num font-bold text-slate-900">${s.credits}<span class="block text-[10px] font-semibold text-slate-500">${loggedH}h/${plannedH}h</span></td>
@@ -20264,7 +20250,8 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
           document.getElementById('photoZoomRange').value = '100';
           document.getElementById('photoZoomVal').textContent = '100%';
           document.getElementById('photoPlaceholder').classList.add('hidden');
-          document.getElementById('photoCanvasWrapper').classList.remove('hidden');
+          const _dIfr = document.getElementById('photoPreviewDriveIframe'); if (_dIfr) { _dIfr.classList.add('hidden'); _dIfr.src = 'about:blank'; }
+        document.getElementById('photoCanvasWrapper').classList.remove('hidden');
           const bar = document.getElementById('photoControlsBar');
           bar.classList.remove('hidden');
           bar.classList.add('flex');
@@ -20746,8 +20733,8 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
 
           const totalCredits = subs.reduce((a, s) => a + (Number(s.credits) || 0), 0);
           const totalHours = Math.round(totalCredits * 15);
+          const totalMatrixCols = 3 + subs.length + 3;
 
-          // Tabela 1: Matriz Completa de Notas (Ordem Numérica 01..30)
           const subHeaders = subs.map(s =>
             `<th style="border:1px solid #000;background:#ffffff;color:#000;font-weight:700;padding:6px 4px;text-align:center;font-size:8.5pt;">${String(s.name || '').replace(/</g, '&lt;')}<br/>(${s.credits} cr / ${Math.round((Number(s.credits)||0)*15)}h)</th>`
           ).join('');
@@ -20758,12 +20745,12 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
             const cells = subs.map(s => {
               const g = s.grades && s.grades[cad];
               const txt = (g !== null && g !== undefined && !isNaN(Number(g))) ? fmtNum(Number(g), 2) : '—';
-              return `<td style="border:1px solid #000;background:#ffffff;color:#000;padding:5px 4px;text-align:center;font-size:9pt;mso-number-format:'0\.00';">${txt}</td>`;
+              return `<td style="border:1px solid #000;background:#ffffff;color:#000;padding:5px 4px;text-align:center;font-size:9pt;mso-number-format:'0\\.00';">${txt}</td>`;
             }).join('');
             return `
               <tr>
                 <td style="border:1px solid #000;background:#ffffff;color:#000;font-weight:700;text-align:center;padding:5px;">${info.num}</td>
-                <td style="border:1px solid #000;background:#ffffff;color:#000;text-align:center;padding:5px;mso-number-format:'\@';">${info.mat}</td>
+                <td style="border:1px solid #000;background:#ffffff;color:#000;text-align:center;padding:5px;mso-number-format:'\\@';">${info.mat}</td>
                 <td style="border:1px solid #000;background:#ffffff;color:#000;text-align:left;padding:5px 7px;white-space:nowrap;">${formatCadetHtml(info.full, info.war)}</td>
                 ${cells}
                 <td style="border:1px solid #000;background:#f3f4f6;color:#000;font-weight:700;text-align:center;padding:5px;">${fmtNum(st.points, 2)}</td>
@@ -20779,14 +20766,13 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
           }).join('');
           const classAvg = standings.length > 0 ? standings.reduce((a, r) => a + r.avg, 0) / standings.length : 0;
 
-          // Tabela 2: Quadro de Classificação Geral (1º ao 29º com coluna de Assinatura)
           const rankRows = standings.map(r => {
             const info = getCadetInfo(r.name);
             return `
               <tr>
                 <td style="border:1px solid #000;background:#f3f4f6;color:#000;font-weight:700;text-align:center;padding:5px;">${r.pos}º</td>
                 <td style="border:1px solid #000;background:#ffffff;color:#000;font-weight:700;text-align:center;padding:5px;">${info.num}</td>
-                <td style="border:1px solid #000;background:#ffffff;color:#000;text-align:center;padding:5px;mso-number-format:'\@';">${info.mat}</td>
+                <td style="border:1px solid #000;background:#ffffff;color:#000;text-align:center;padding:5px;mso-number-format:'\\@';">${info.mat}</td>
                 <td style="border:1px solid #000;background:#ffffff;color:#000;text-align:left;padding:5px 7px;">${formatCadetHtml(info.full, info.war)}</td>
                 <td style="border:1px solid #000;background:#f3f4f6;color:#000;font-weight:700;text-align:center;padding:5px;">${fmtNum(r.avg, 4)}</td>
                 <td style="border:1px solid #000;background:#f3f4f6;color:#000;font-weight:700;text-align:center;padding:5px;">${fmtNum(r.points, 2)}</td>
@@ -20801,12 +20787,20 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
   table { border-collapse: collapse; }
 </style></head>
 <body>
-  ${buildMivicHeaderHtml(yearLabel)}
-  <div style="text-align:center;font-weight:700;text-transform:uppercase;margin:10px 0 6px;font-size:10pt;">
-    MAPA GERAL DE NOTAS E CLASSIFICAÇÃO — ${yearLabel} (${subs.length} DISCIPLINAS | ${totalCredits} CRÉDITOS | ${totalHours}H) — EMITIDO EM ${todayStr}
-  </div>
   <table style="width:100%;border-collapse:collapse;margin-bottom:22px;">
     <thead>
+      <tr>
+        <th colspan="${totalMatrixCols}" style="border:1.5px solid #000000;background:#ffffff;color:#000000;text-align:center;padding:12px 8px;font-size:12pt;font-weight:700;line-height:1.5;">
+          CORPO DE BOMBEIROS MILITAR DA BAHIA<br/>
+          ACADEMIA DE BOMBEIROS MILITAR<br/>
+          CURSO DE FORMAÇÃO DE OFICIAIS — ${yearLabel} — TURMA ESPADARTES
+        </th>
+      </tr>
+      <tr>
+        <th colspan="${totalMatrixCols}" style="border:1px solid #000000;background:#f3f4f6;color:#000000;text-align:center;padding:7px;font-size:10pt;font-weight:700;">
+          MAPA GERAL DE NOTAS E CLASSIFICAÇÃO — ${subs.length} DISCIPLINAS | ${totalCredits} CRÉDITOS | ${totalHours}H — EMITIDO EM ${todayStr}
+        </th>
+      </tr>
       <tr>
         <th style="border:1px solid #000;background:#ffffff;color:#000;font-weight:700;padding:6px 4px;text-align:center;">Nº</th>
         <th style="border:1px solid #000;background:#ffffff;color:#000;font-weight:700;padding:6px 4px;text-align:center;">MATRÍCULA</th>
@@ -20829,11 +20823,13 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
     </tbody>
   </table>
 
-  <div style="text-align:center;font-weight:700;text-transform:uppercase;margin:16px 0 6px;font-size:10pt;">
-    QUADRO DE CLASSIFICAÇÃO FINAL — ${yearLabel}
-  </div>
   <table style="width:100%;border-collapse:collapse;">
     <thead>
+      <tr>
+        <th colspan="7" style="border:1.5px solid #000000;background:#f3f4f6;color:#000000;text-align:center;padding:8px;font-size:10.5pt;font-weight:700;">
+          QUADRO OFICIAL DE CLASSIFICAÇÃO FINAL — ${yearLabel}
+        </th>
+      </tr>
       <tr>
         <th style="border:1px solid #000;background:#f3f4f6;color:#000;font-weight:700;padding:6px;text-align:center;">CLASSIF.</th>
         <th style="border:1px solid #000;background:#ffffff;color:#000;font-weight:700;padding:6px;text-align:center;">Nº</th>
@@ -20852,13 +20848,13 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `Planilha_Notas_MIVIC_CFOBM2025_${scopeVal === 'all' ? 'Geral' : scopeVal + 'Ano'}.xls`;
+          a.download = `Planilha_Notas_CFOBM2025_${scopeVal === 'all' ? 'Geral' : scopeVal + 'Ano'}.xls`;
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
           URL.revokeObjectURL(url);
           closeModal();
-          showToast('Planilha Oficial (Padrão MIVIC) baixada com sucesso.');
+          showToast('Planilha Oficial baixada com sucesso.');
         }
 
         function exportPdf() {
@@ -20883,19 +20879,19 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
                 <td class="left-cell">${formatCadetHtml(info.full, info.war)}</td>
                 <td class="tot-cell">${fmtNum(r.avg, 4)}</td>
                 <td class="tot-cell">${fmtNum(r.points, 2)}</td>
-                <td style="width:180px;">&nbsp;</td>
+                <td style="width:115px;">&nbsp;</td>
               </tr>
             `;
           }).join('');
 
-          // Fatiar disciplinas em blocos de 10 por página A4 paisagem para manter leitura nítida
-          const chunkSize = 10;
+          // A4 Retrato (Vertical): fatiar disciplinas em blocos de 7 por folha vertical
+          const chunkSize = 7;
           const matrixPages = [];
           for (let i = 0; i < subs.length; i += chunkSize) {
             const chunk = subs.slice(i, i + chunkSize);
             const isLastChunk = (i + chunkSize >= subs.length);
             const thCols = chunk.map(s =>
-              `<th>${String(s.name || '').replace(/</g, '&lt;')}<br/><span style="font-size:6.8pt;">(${s.credits} cr)</span></th>`
+              `<th style="word-break:break-word;line-height:1.15;">${String(s.name || '').replace(/</g, '&lt;')}<br/><span style="font-size:6pt;font-weight:400;">(${s.credits} cr)</span></th>`
             ).join('');
 
             const rows = state.data.cadets.map(cad => {
@@ -20912,7 +20908,7 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
               return `
                 <tr>
                   <td class="b-cell">${info.num}</td>
-                  <td class="left-cell" style="white-space:nowrap;">${formatCadetHtml(info.full, info.war)}</td>
+                  <td class="left-cell">${formatCadetHtml(info.full, info.war)}</td>
                   ${tds}
                   ${tail}
                 </tr>
@@ -20931,20 +20927,20 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
             matrixPages.push(`
               <div class="page-break">
                 ${buildMivicHeaderHtml(yearLabel)}
-                <div class="doc-banner">MAPA DE NOTAS POR DISCIPLINA — PARTE ${Math.floor(i / chunkSize) + 1} DE ${Math.ceil(subs.length / chunkSize)} (${todayStr})</div>
+                <div class="doc-banner">MAPA DE NOTAS POR DISCIPLINA — FOLHA ${Math.floor(i / chunkSize) + 1} DE ${Math.ceil(subs.length / chunkSize)} (${todayStr})</div>
                 <table class="mivic-table">
                   <thead>
                     <tr>
-                      <th style="width:28px;">Nº</th>
-                      <th style="text-align:left;padding-left:6px;width:230px;">MILITAR</th>
+                      <th style="width:22px;">Nº</th>
+                      <th style="text-align:left;padding-left:4px;width:185px;">MILITAR</th>
                       ${thCols}
-                      ${isLastChunk ? '<th class="tot-cell" style="width:52px;">MÉDIA</th><th class="tot-cell" style="width:42px;">POS.</th>' : ''}
+                      ${isLastChunk ? '<th class="tot-cell" style="width:42px;">MÉDIA</th><th class="tot-cell" style="width:30px;">POS.</th>' : ''}
                     </tr>
                   </thead>
                   <tbody>
                     ${rows}
                     <tr class="tot-row">
-                      <td colspan="2" style="text-align:right;padding-right:8px;">MÉDIA DA TURMA</td>
+                      <td colspan="2" style="text-align:right;padding-right:6px;">MÉDIA DA TURMA</td>
                       ${meanTds}
                       ${tailMean}
                     </tr>
@@ -20956,19 +20952,19 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
 
           win.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Mapa Oficial de Notas — ${yearLabel}</title>
           <style>
-            @page { size: A4 landscape; margin: 10mm 11mm; }
+            @page { size: A4 portrait; margin: 10mm 9mm; }
             * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-            html, body { margin: 0; padding: 0; background: #ffffff; color: #000000; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 8pt; }
-            .doc-banner { text-align: center; font-weight: 700; text-transform: uppercase; font-size: 9pt; margin: 8px 0 8px; }
-            .mivic-table { width: 100%; border-collapse: collapse; background: #ffffff; color: #000000; }
-            .mivic-table th, .mivic-table td { border: 1px solid #000000; padding: 3.5px 4px; text-align: center; vertical-align: middle; }
-            .mivic-table thead th { background: #ffffff; font-weight: 700; font-size: 7.5pt; border-bottom: 1.5px solid #000000; }
-            .mivic-table td.left-cell { text-align: left; padding-left: 6px; font-size: 7.6pt; }
+            html, body { margin: 0; padding: 0; background: #ffffff; color: #000000; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 7.2pt; }
+            .doc-banner { text-align: center; font-weight: 700; text-transform: uppercase; font-size: 8.2pt; margin: 7px 0 7px; }
+            .mivic-table { width: 100%; border-collapse: collapse; background: #ffffff; color: #000000; table-layout: fixed; }
+            .mivic-table th, .mivic-table td { border: 1px solid #000000; padding: 3.2px 2.5px; text-align: center; vertical-align: middle; }
+            .mivic-table thead th { background: #ffffff; font-weight: 700; font-size: 6.4pt; border-bottom: 1.5px solid #000000; }
+            .mivic-table td.left-cell { text-align: left; padding-left: 4px; font-size: 6.6pt; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
             .mivic-table td.b-cell { font-weight: 700; }
             .mivic-table th.tot-cell, .mivic-table td.tot-cell, .mivic-table tr.tot-row td { background: #f3f4f6; font-weight: 700; }
             .mivic-table tr.tot-row td { border-top: 1.5px solid #000000; }
             .page-break { page-break-before: always; }
-            .sig-line { margin-top: 26px; text-align: center; font-size: 8.5pt; line-height: 1.5; }
+            .sig-line { margin-top: 20px; text-align: center; font-size: 8pt; line-height: 1.45; }
           </style></head><body>
             <div>
               ${buildMivicHeaderHtml(yearLabel)}
@@ -20976,13 +20972,13 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
               <table class="mivic-table">
                 <thead>
                   <tr>
-                    <th class="tot-cell" style="width:52px;">CLASSIF.</th>
-                    <th style="width:36px;">Nº</th>
-                    <th style="width:78px;">MATRÍCULA</th>
-                    <th style="text-align:left;padding-left:6px;">MILITAR</th>
-                    <th class="tot-cell" style="width:74px;">MÉDIA</th>
-                    <th class="tot-cell" style="width:74px;">PONTOS</th>
-                    <th style="width:180px;">ASSINATURA / CIENTE</th>
+                    <th class="tot-cell" style="width:38px;">POS.</th>
+                    <th style="width:24px;">Nº</th>
+                    <th style="width:62px;">MATRÍCULA</th>
+                    <th style="text-align:left;padding-left:4px;">MILITAR</th>
+                    <th class="tot-cell" style="width:52px;">MÉDIA</th>
+                    <th class="tot-cell" style="width:52px;">PONTOS</th>
+                    <th style="width:115px;">ASSINATURA</th>
                   </tr>
                 </thead>
                 <tbody>${rankRows}</tbody>
@@ -21057,10 +21053,49 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
           saveStateLocal();
           renderStatsTab();
           syncPushToCloud();
-          showToast(`Inconsistência sinalizada em ${sub.name}.`);
+          if (typeof pushSystemNotification === 'function') {
+            pushSystemNotification('COORDENAÇÃO', `Revisão solicitada: ${sub.name}`, sub.ceNote, 'estatisticas', 'matriz');
+          }
+          showToast(`Inconsistência sinalizada em ${sub.name} e notificação enviada.`);
         }
 
-        return { openModal, closeModal, exportExcel, exportPdf, exportSimpleCsv, toggleCeHomolog, flagCeIssue };
+        function handleRowAction(subId, selEl) {
+          const act = selEl ? selEl.value : '';
+          if (selEl) selEl.value = '';
+          if (!act || !state.isAdminUnlocked) return;
+          if (act === 'homolog') {
+            toggleCeHomolog(subId);
+          } else if (act === 'flag') {
+            flagCeIssue(subId);
+          } else if (act === 'reopen') {
+            const sub = findSubjectAnywhere(subId);
+            if (!sub) return;
+            if (!confirm(`Deseja zerar as notas e reabrir "${sub.name}"?`)) return;
+            Object.keys(sub.grades || {}).forEach(k => { sub.grades[k] = null; });
+            sub.completed = false;
+            sub.ceStatus = '';
+            sub.ceNote = '';
+            saveStateLocal();
+            renderAll();
+            syncPushToCloud();
+            showToast(`${sub.name} reaberta.`);
+          } else if (act === 'delete') {
+            const sub = findSubjectAnywhere(subId);
+            if (!sub) return;
+            if (!confirm(`Excluir permanentemente a disciplina "${sub.name}"?`)) return;
+            ['subjects', 'subjects_y2', 'subjects_y3'].forEach(k => {
+              if (Array.isArray(state.data[k])) {
+                state.data[k] = state.data[k].filter(x => x.id !== subId);
+              }
+            });
+            saveStateLocal();
+            renderAll();
+            syncPushToCloud();
+            showToast(`${sub.name} excluída.`);
+          }
+        }
+
+        return { openModal, closeModal, exportExcel, exportPdf, exportSimpleCsv, toggleCeHomolog, flagCeIssue, handleRowAction };
       })();
 
       // Restaura conta logada, modo, aba e sub-aba após todos os seletores e listeners carregarem
