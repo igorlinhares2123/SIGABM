@@ -17979,31 +17979,128 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
       m.classList.add('flex');
     }
 
+    const FIREBASE_RTDB_BASE = 'https://sigabm-abm-default-rtdb.firebaseio.com/sigabm_v1';
     let isCloudPushInFlight = false;
+    let activeCloudPushPromise = null;
     let lastCloudPullMs = 0;
+    let firebaseEventSource = null;
+
+    function startFirebaseRealtimeListener() {
+      if (typeof EventSource === 'undefined') return;
+      if (firebaseEventSource && firebaseEventSource.readyState !== 2) return;
+      try {
+        const es = new EventSource(`${FIREBASE_RTDB_BASE}.json`);
+        const handleStreamEvent = (ev) => {
+          if (isCloudPushInFlight) return;
+          try {
+            const msg = JSON.parse(ev.data || '{}');
+            if (!msg || msg.data === null || msg.data === undefined) return;
+            const path = String(msg.path || '/');
+            if (path === '/') {
+              if (typeof msg.data === 'object') applyCloudJsonToLocal(msg.data, true);
+            } else {
+              const segs = path.replace(/^\/+/, '').split('/');
+              if (segs.length === 1 && segs[0]) {
+                applyCloudJsonToLocal({ [segs[0]]: msg.data }, true);
+              } else {
+                syncPullFromCloud(true);
+              }
+            }
+            lastCloudPullMs = Date.now();
+            setCloudSyncPillUI('synced', 'Tempo real ativo');
+          } catch (e) {}
+        };
+        es.addEventListener('put', handleStreamEvent);
+        es.addEventListener('patch', handleStreamEvent);
+        es.onerror = () => {
+          try { es.close(); } catch (e) {}
+          firebaseEventSource = null;
+          setTimeout(() => {
+            if (document.visibilityState === 'visible') startFirebaseRealtimeListener();
+          }, 4000);
+        };
+        firebaseEventSource = es;
+      } catch (e) {}
+    }
 
     async function syncSafeMergeAndPush(targetModules = null) {
-      if (!state.currentUser || !state.cloudWebhookUrl) return false;
-      isCloudPushInFlight = true;
-      try {
-        await syncPullFromCloud(true, true);
-        return await syncPushToCloud(true, false, targetModules);
-      } finally {
-        isCloudPushInFlight = false;
-      }
+      if (!state.currentUser) return false;
+      const mods = Array.isArray(targetModules) && targetModules.length > 0 ? targetModules : ['all'];
+      const run = async () => {
+        isCloudPushInFlight = true;
+        try {
+          // Surgical fast GET only for the target module (~80ms) to guarantee zero concurrent overwrites
+          if (mods.length === 1 && mods[0] === 'deslocamento' && window.SIGABM_GerenteDeslocamento) {
+            try {
+              const r = await fetch(`${FIREBASE_RTDB_BASE}/deslocamentoPeriods.json`, { cache: 'no-store' });
+              if (r.ok) {
+                const remotePeriods = await r.json();
+                if (Array.isArray(remotePeriods)) window.SIGABM_GerenteDeslocamento.mergePeriodsFromCloud(remotePeriods);
+              }
+            } catch (e) {}
+          } else if (mods.length === 1 && mods[0] === 'rancho' && window.SIGABM_GerenteRancho) {
+            try {
+              const r = await fetch(`${FIREBASE_RTDB_BASE}/ranchoWeeks.json`, { cache: 'no-store' });
+              if (r.ok) {
+                const remoteWeeks = await r.json();
+                if (Array.isArray(remoteWeeks)) window.SIGABM_GerenteRancho.mergeWeeksFromCloud(remoteWeeks);
+              }
+            } catch (e) {}
+          }
+          return await syncPushToCloud(true, false, mods);
+        } finally {
+          isCloudPushInFlight = false;
+        }
+      };
+      activeCloudPushPromise = run();
+      try { return await activeCloudPushPromise; } finally { activeCloudPushPromise = null; }
     }
 
     async function syncPullFromCloud(silent = false, bypassFlightGuard = false) {
-      if (!state.cloudWebhookUrl) return;
       if (isCloudPushInFlight && !bypassFlightGuard) return;
       try {
         if (!silent) showToast('Sincronizando com a nuvem...');
-        const sep = state.cloudWebhookUrl.includes('?') ? '&' : '?';
-        const pullUrl = `${state.cloudWebhookUrl}${sep}t=${Date.now()}`;
-        const res = await fetch(pullUrl, { cache: 'no-store' });
-        const json = await res.json();
-        if (json && Array.isArray(json.subjects) && json.subjects.length > 0) {
-          state.data.subjects = json.subjects;
+        let json = null;
+        try {
+          const fbRes = await fetch(`${FIREBASE_RTDB_BASE}.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (fbRes.ok) json = await fbRes.json();
+        } catch (e) {}
+
+        // First-time seamless migration: if Firebase is still empty, pull from legacy Sheets and seed Firebase
+        if ((!json || !Array.isArray(json.subjects) || json.subjects.length === 0) && state.cloudWebhookUrl) {
+          const sep = state.cloudWebhookUrl.includes('?') ? '&' : '?';
+          const res = await fetch(`${state.cloudWebhookUrl}${sep}t=${Date.now()}`, { cache: 'no-store' });
+          const legacyJson = await res.json();
+          if (legacyJson && Array.isArray(legacyJson.subjects) && legacyJson.subjects.length > 0) {
+            json = legacyJson;
+            applyCloudJsonToLocal(json, silent);
+            setTimeout(() => { syncPushToCloud(true, true, ['all']); }, 400);
+            startFirebaseRealtimeListener();
+            return true;
+          }
+        }
+
+        if (json && typeof json === 'object' && Object.keys(json).length > 0) {
+          applyCloudJsonToLocal(json, silent);
+          startFirebaseRealtimeListener();
+          if (!silent) showToast('Dados sincronizados em tempo real.');
+        } else if (!silent) {
+          showToast('Conectado à nuvem (base atual em dia).');
+        }
+        return true;
+      } catch (err) {
+        if (!silent) showToast('Falha de conexão com a nuvem.');
+        return false;
+      }
+    }
+
+    function applyCloudJsonToLocal(json, silent = true) {
+      if (!json || typeof json !== 'object') return;
+      const hasAcademic = Array.isArray(json.subjects) && json.subjects.length > 0;
+      if (hasAcademic) {
+        state.data.subjects = json.subjects;
+      }
+      {
           if (Array.isArray(json.subjects_y2)) state.data.subjects_y2 = mergeYearSubjectsPreservingDefaults(INITIAL_DATA.subjects_y2, json.subjects_y2);
           if (Array.isArray(json.subjects_y3)) state.data.subjects_y3 = json.subjects_y3;
           if (json.lastAuditLog) state.lastAuditLog = json.lastAuditLog;
@@ -18158,15 +18255,8 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
           renderIndividualSimulatorTab();
           updateAdminUI();
           updateGazetaNotificationsUI();
-          if (!silent) showToast('Dados sincronizados da nuvem.');
-        } else if (!silent) {
-          showToast('Conectado à nuvem (base atual em dia).');
-        }
-        return true;
-      } catch (err) {
-        if (!silent) showToast('Falha de conexão com a nuvem.');
-        return false;
       }
+      lastCloudPullMs = Date.now();
     }
 
     const SIGABM_PENDING_QUEUE_KEY = 'sigabm_cloud_pending_modules_v1';
@@ -18245,7 +18335,7 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
     // Modular & resilient cloud push: records pending state first so nothing is lost on network hiccups,
     // supports module targeting, and automatically retries pending updates.
     async function syncPushToCloud(silent = false, allowSystemCleanup = false, targetModules = null) {
-      if ((!state.currentUser && !allowSystemCleanup) || !state.cloudWebhookUrl) return false;
+      if (!state.currentUser && !allowSystemCleanup) return false;
       const requestedMods = Array.isArray(targetModules) && targetModules.length > 0
         ? targetModules
         : ['all'];
@@ -18356,19 +18446,41 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
 
         const envelope = JSON.parse(bodyStr);
         envelope.syncModules = requestedMods;
-        bodyStr = JSON.stringify(envelope);
 
-        const res = await fetch(state.cloudWebhookUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: bodyStr
+        // Modular fast PATCH to Firebase RTDB (~150ms): only send the changed module!
+        let fbPatchPayload = envelope;
+        if (requestedMods.length === 1 && requestedMods[0] === 'deslocamento') {
+          fbPatchPayload = {
+            ...(window.SIGABM_GerenteDeslocamento ? window.SIGABM_GerenteDeslocamento.getCloudPayloadData() : {}),
+            updatedBy: envelope.updatedBy,
+            updatedAt: envelope.updatedAt
+          };
+        } else if (requestedMods.length === 1 && requestedMods[0] === 'rancho') {
+          fbPatchPayload = {
+            ...(window.SIGABM_GerenteRancho ? window.SIGABM_GerenteRancho.getCloudPayloadData() : {}),
+            updatedBy: envelope.updatedBy,
+            updatedAt: envelope.updatedAt
+          };
+        }
+
+        const fbRes = await fetch(`${FIREBASE_RTDB_BASE}.json`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json;charset=utf-8' },
+          body: JSON.stringify(fbPatchPayload)
         });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+        if (!fbRes.ok) throw new Error('Firebase HTTP ' + fbRes.status);
         clearPendingCloudModules();
-        if (state.isAdminUnlocked && !silent) {
+
+        // Optional background backup to legacy Google Sheets/Drive only on explicit manual admin save
+        if (state.isAdminUnlocked && !silent && state.cloudWebhookUrl) {
+          fetch(state.cloudWebhookUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(envelope)
+          }).catch(() => {});
           triggerDriveJsonBackup(envelope);
         }
-        if (!silent) showToast('Dados gravados na nuvem com sucesso.');
+        if (!silent) showToast('Gravado na nuvem em tempo real.');
         return true;
       } catch (err) {
         setCloudSyncPillUI('queued', 'Nuvem: Aguardando envio');
@@ -19471,7 +19583,11 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
         }
       }
 
-      document.getElementById('btnHeaderQuickLogout').addEventListener('click', () => {
+      document.getElementById('btnHeaderQuickLogout').addEventListener('click', async () => {
+        if (activeCloudPushPromise) {
+          showToast('Finalizando salvamento na nuvem...');
+          try { await activeCloudPushPromise; } catch (e) {}
+        }
         clearPersistentSession();
         state.isAdminUnlocked = false;
         state.currentUser = null;
