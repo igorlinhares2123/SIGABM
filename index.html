@@ -15993,14 +15993,21 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
           updatedAt: new Date().toISOString()
         };
       }
+      let inMemoryWeeksCache = null;
+
       function getWeeks() {
         const del = getDeletedWeekIds();
         const rot = getRotationStatus();
         let clean = [];
         try {
-          const arr = JSON.parse(localStorage.getItem(WEEKS_KEY) || '[]');
+          const raw = localStorage.getItem(WEEKS_KEY);
+          const arr = raw ? JSON.parse(raw) : (inMemoryWeeksCache || []);
           clean = (Array.isArray(arr) ? arr : []).map(normalizeWeekObj).filter(w => w && w.id && !del.has(w.id));
-        } catch (e) {}
+        } catch (e) {
+          if (Array.isArray(inMemoryWeeksCache)) {
+            clean = inMemoryWeeksCache.map(normalizeWeekObj).filter(w => w && w.id && !del.has(w.id));
+          }
+        }
 
         const currentWkId = 'wk_' + rot.managedStartIso;
         if (!del.has(currentWkId) && !clean.some(w => w.id === currentWkId)) {
@@ -16008,6 +16015,11 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
           saveWeeksLocal(clean);
         }
         if (clean.length === 0) {
+          // Se a única semana padrão havia sido excluída, remove da lista de excluídas para permitir preencher e salvar
+          if (del.has(currentWkId)) {
+            del.delete(currentWkId);
+            saveDeletedWeekIds(del);
+          }
           clean = [buildDefaultWeek(rot.managedStartIso, '2º CFO 2025', 'TURMA ESPADARTES', rot.activeCadet)];
           saveWeeksLocal(clean);
         }
@@ -16015,12 +16027,15 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
         return clean;
       }
       function saveWeeksLocal(weeks) {
+        const del = getDeletedWeekIds();
+        const clean = (Array.isArray(weeks) ? weeks : []).map(normalizeWeekObj).filter(w => w && w.id && !del.has(w.id));
+        clean.sort((a, b) => String(b.startIso || '').localeCompare(String(a.startIso || '')));
+        inMemoryWeeksCache = clean.slice(0, 16);
         try {
-          const del = getDeletedWeekIds();
-          const clean = (Array.isArray(weeks) ? weeks : []).map(normalizeWeekObj).filter(w => w && w.id && !del.has(w.id));
-          clean.sort((a, b) => String(b.startIso || '').localeCompare(String(a.startIso || '')));
-          localStorage.setItem(WEEKS_KEY, JSON.stringify(clean.slice(0, 16)));
-        } catch (e) {}
+          localStorage.setItem(WEEKS_KEY, JSON.stringify(inMemoryWeeksCache));
+        } catch (e) {
+          showToast('Memória local do navegador cheia; limpe dados antigos se necessário.');
+        }
       }
       function getCloudPayloadData() {
         return {
@@ -16360,6 +16375,8 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
         const turma = (document.getElementById('rnNewWeekTurma')?.value || 'TURMA ESPADARTES').trim();
         const weeks = getWeeks();
         const newW = buildDefaultWeek(startIso, curso, turma, rot.activeCadet);
+        const del = getDeletedWeekIds();
+        if (del.has(newW.id)) { del.delete(newW.id); saveDeletedWeekIds(del); }
         if (weeks.some(x => x.id === newW.id)) {
           selectedWeekId = newW.id;
           closeNewWeekModal();
