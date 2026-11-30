@@ -4548,6 +4548,7 @@
                 <span id="lblGerenteRanchoNextLine" class="text-[10.5px] text-slate-600">(Próximo: LAVINIA em 30/11 às 07h)</span>
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="syncPullFromCloud(false)" class="h-7 px-2.5 rounded bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold text-[10px] uppercase cursor-pointer">Atualizar</button>
                 <button type="button" id="btnToggleRanchoModConfig" onclick="window.SIGABM_GerenteRancho.toggleModConfig()" class="hidden h-7 px-2.5 rounded bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold text-[10px] uppercase cursor-pointer">Alterar Gerente</button>
                 <a href="https://drive.google.com/drive/folders/1I4-aFdxVQCi9oYGjl_px70d9D9nt8oMq" target="_blank" rel="noopener noreferrer" class="h-7 px-2.5 rounded bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold text-[10px] uppercase inline-flex items-center">Drive</a>
               </div>
@@ -4875,6 +4876,7 @@
                 <span id="lblGerenteDeslocNextLine" class="text-[10.5px] text-slate-600"></span>
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="syncPullFromCloud(false)" class="h-7 px-2.5 rounded bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold text-[10px] uppercase cursor-pointer">Atualizar</button>
                 <button type="button" id="btnToggleDeslocModConfig" onclick="window.SIGABM_GerenteDeslocamento.toggleModConfig()" class="hidden h-7 px-2.5 rounded bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold text-[10px] uppercase cursor-pointer">Alterar Gerente</button>
               </div>
             </div>
@@ -5070,7 +5072,7 @@
                 <div class="grid grid-cols-2 gap-2">
                   <div>
                     <label class="block font-bold text-slate-700 mb-0.5">Saída</label>
-                    <input id="dsMgrDepartInput" type="date" class="w-full h-9 px-2 rounded-lg border border-slate-300 bg-slate-50 font-bold text-slate-950" />
+                    <input id="dsMgrDepartInput" type="date" onchange="window.SIGABM_GerenteDeslocamento.onMgrDepartChange()" class="w-full h-9 px-2 rounded-lg border border-slate-300 bg-slate-50 font-bold text-slate-950" />
                   </div>
                   <div>
                     <label class="block font-bold text-slate-700 mb-0.5">Retorno</label>
@@ -5219,7 +5221,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div>
               <label for="dsMyDepartInput" class="block text-[10.5px] font-bold uppercase text-slate-700 mb-1">Data de Saída</label>
-              <input id="dsMyDepartInput" type="date" class="w-full h-9 px-2.5 rounded-lg border border-slate-300 bg-white font-bold text-slate-950" />
+              <input id="dsMyDepartInput" type="date" onchange="window.SIGABM_GerenteDeslocamento.onMyDepartChange()" class="w-full h-9 px-2.5 rounded-lg border border-slate-300 bg-white font-bold text-slate-950" />
             </div>
             <div>
               <label for="dsMyReturnInput" class="block text-[10.5px] font-bold uppercase text-slate-700 mb-1">Data de Retorno</label>
@@ -5234,7 +5236,8 @@
             </div>
           </div>
 
-          <div class="flex justify-end">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <span id="dsMyAllowedRangeHint" class="text-[11px] font-semibold text-slate-600"></span>
             <button type="button" id="dsBtnConfirmTravel" onclick="window.SIGABM_GerenteDeslocamento.saveMyTravel()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#DA291C] hover:bg-[#B01E14] text-white font-bold text-xs uppercase tracking-wide shadow-xs cursor-pointer transition">
               Confirmar Deslocamento
             </button>
@@ -13362,8 +13365,14 @@ Dica: Se você apenas lançou notas erradas em uma matéria oficial (como TFM 2)
           : 'side-sub-srv-btn w-full text-left px-2 py-1.5 rounded-md text-[11px] font-semibold text-slate-700 hover:bg-slate-100 transition block whitespace-normal leading-snug';
       });
       if (isAlunoDia && window.SIGABM_AlunoDia) window.SIGABM_AlunoDia.ensureInit();
-      if (isRancho && window.SIGABM_GerenteRancho) window.SIGABM_GerenteRancho.render();
-      if (isDesloc && window.SIGABM_GerenteDeslocamento) window.SIGABM_GerenteDeslocamento.render();
+      if (isRancho && window.SIGABM_GerenteRancho) {
+        window.SIGABM_GerenteRancho.render();
+        syncPullFromCloud(true);
+      }
+      if (isDesloc && window.SIGABM_GerenteDeslocamento) {
+        window.SIGABM_GerenteDeslocamento.render();
+        syncPullFromCloud(true);
+      }
       if (typeof savePersistentSession === 'function') savePersistentSession();
     }
 
@@ -16180,7 +16189,7 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
           applyManagerToActiveWeeks(autoMgr);
           modConfigOpen = false;
           render();
-          syncPushToCloud(true);
+          syncSafeMergeAndPush(['rancho']);
           showToast('Escala automática restaurada.');
           return;
         }
@@ -16190,7 +16199,7 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
         modConfigOpen = false;
         render();
         if (typeof updateGazetaNotificationsUI === 'function') updateGazetaNotificationsUI();
-        syncPushToCloud(true);
+        syncSafeMergeAndPush(['rancho']);
         showToast(`${val} definido como gerente desta semana.`);
       }
       function recalibrateRotationAnchor(val) {
@@ -16204,7 +16213,7 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
         modConfigOpen = false;
         render();
         if (typeof updateGazetaNotificationsUI === 'function') updateGazetaNotificationsUI();
-        syncPushToCloud(true);
+        syncSafeMergeAndPush(['rancho']);
         showToast(`Escala atualizada: ${val} (próximo: ${rot.nextCadet}).`);
       }
 
@@ -16259,7 +16268,7 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
         w.updatedAt = new Date().toISOString();
         saveWeeksLocal(weeks);
         render();
-        syncPushToCloud(true);
+        syncSafeMergeAndPush(['rancho']);
       }
       function applyPreset(preset, isFromManagerPanel = false) {
         const weeks = getWeeks();
@@ -16300,7 +16309,7 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
         saveWeeksLocal(weeks);
         render();
         if (typeof updateGazetaNotificationsUI === 'function') updateGazetaNotificationsUI();
-        syncPushToCloud(true);
+        syncSafeMergeAndPush(['rancho']);
         showToast(`Confirmado para ${targetCad}.`);
       }
       function updateWeekMeta() {
@@ -16318,7 +16327,7 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
         w.updatedAt = new Date().toISOString();
         saveWeeksLocal(weeks);
         renderOfficialGradeOnly(w);
-        syncPushToCloud(true);
+        syncSafeMergeAndPush(['rancho']);
       }
       function toggleLockWeek() {
         const weeks = getWeeks();
@@ -16329,7 +16338,7 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
         saveWeeksLocal(weeks);
         render();
         if (typeof updateGazetaNotificationsUI === 'function') updateGazetaNotificationsUI();
-        syncPushToCloud(true);
+        syncSafeMergeAndPush(['rancho']);
         showToast(w.locked ? 'Grade travada.' : 'Grade reaberta.');
       }
       function openNewWeekModal() {
@@ -16376,7 +16385,7 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
           );
         }
         if (typeof updateGazetaNotificationsUI === 'function') updateGazetaNotificationsUI();
-        syncPushToCloud(true);
+        syncSafeMergeAndPush(['rancho']);
         showToast(`Semana ${formatDdMm(newW.startIso)} a ${formatDdMm(newW.endIso)} criada.`);
       }
       function deleteCurrentWeek() {
@@ -16393,7 +16402,7 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
         selectedWeekId = remaining[0].id;
         render();
         if (typeof updateGazetaNotificationsUI === 'function') updateGazetaNotificationsUI();
-        syncPushToCloud(true);
+        syncSafeMergeAndPush(['rancho']);
         showToast('Semana excluída.');
       }
 
@@ -16458,7 +16467,7 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
         r.updatedAt = new Date().toISOString();
         saveWeeksLocal(weeks);
         render();
-        syncPushToCloud(true);
+        syncSafeMergeAndPush(['rancho']);
         openCellAuditModal(dayIdx, mealKey);
       }
       function closeCellAuditModal() {
@@ -17540,7 +17549,7 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
             w.updatedAt = new Date().toISOString();
             saveWeeksLocal(weeks);
             render();
-            syncPushToCloud(true);
+            syncSafeMergeAndPush(['rancho']);
             showToast('Grade salva no Drive (10_Grades_de_Rancho).');
           } else {
             showToast('Não foi possível salvar no Drive.');
@@ -17970,11 +17979,28 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
       m.classList.add('flex');
     }
 
-    async function syncPullFromCloud(silent = false) {
-      if (!state.cloudWebhookUrl) return;
+    let isCloudPushInFlight = false;
+    let lastCloudPullMs = 0;
+
+    async function syncSafeMergeAndPush(targetModules = null) {
+      if (!state.currentUser || !state.cloudWebhookUrl) return false;
+      isCloudPushInFlight = true;
       try {
-        if (!silent) showToast('Sincronizando com a planilha...');
-        const res = await fetch(state.cloudWebhookUrl);
+        await syncPullFromCloud(true, true);
+        return await syncPushToCloud(true, false, targetModules);
+      } finally {
+        isCloudPushInFlight = false;
+      }
+    }
+
+    async function syncPullFromCloud(silent = false, bypassFlightGuard = false) {
+      if (!state.cloudWebhookUrl) return;
+      if (isCloudPushInFlight && !bypassFlightGuard) return;
+      try {
+        if (!silent) showToast('Sincronizando com a nuvem...');
+        const sep = state.cloudWebhookUrl.includes('?') ? '&' : '?';
+        const pullUrl = `${state.cloudWebhookUrl}${sep}t=${Date.now()}`;
+        const res = await fetch(pullUrl, { cache: 'no-store' });
         const json = await res.json();
         if (json && Array.isArray(json.subjects) && json.subjects.length > 0) {
           state.data.subjects = json.subjects;
@@ -18048,6 +18074,26 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
             }
             window.SIGABM_GerenteRancho.updateRanchoSidebarBadge();
           }
+          if (window.SIGABM_GerenteDeslocamento) {
+            if (json.deslocamentoAnchor && typeof json.deslocamentoAnchor === 'object') {
+              window.SIGABM_GerenteDeslocamento.saveAnchorLocal(json.deslocamentoAnchor);
+            }
+            if (json.deslocamentoOverride !== undefined) {
+              window.SIGABM_GerenteDeslocamento.saveOverrideLocal(json.deslocamentoOverride);
+            }
+            if (Array.isArray(json.deletedDeslocamentoPeriodIds)) {
+              const delDs = window.SIGABM_GerenteDeslocamento.getDeletedPeriodIds();
+              json.deletedDeslocamentoPeriodIds.forEach(id => delDs.add(id));
+              window.SIGABM_GerenteDeslocamento.saveDeletedPeriodIds(delDs);
+            }
+            if (Array.isArray(json.deslocamentoPeriods)) {
+              window.SIGABM_GerenteDeslocamento.mergePeriodsFromCloud(json.deslocamentoPeriods);
+            }
+            if (state.activeTab === 'deslocamento' || (state.activeTab === 'servico' && state.srvSubMode === 'deslocamento')) {
+              window.SIGABM_GerenteDeslocamento.render();
+            }
+          }
+          lastCloudPullMs = Date.now();
           // Mapa de Força é isolado por conta (armazenamento local por usuário)
           if (Array.isArray(json.deletedCdfIds)) {
             const localDelCdf = getDeletedCdfIds();
@@ -18278,6 +18324,7 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
           xerifeEfetivo: getXerifeEfetivoMap(),
           xerifeSaidas: getXerifeSaidasMap(),
           ...(window.SIGABM_GerenteRancho ? window.SIGABM_GerenteRancho.getCloudPayloadData() : {}),
+          ...(window.SIGABM_GerenteDeslocamento ? window.SIGABM_GerenteDeslocamento.getCloudPayloadData() : {}),
           // mapaForca mantido isolado localmente por conta
           cdfLogs: getCdfLogs().slice(0, 60),
           deletedCdfIds: Array.from(getDeletedCdfIds()),
@@ -18954,12 +19001,18 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
       if (tabId === 'ranking') renderFullRanking();
       if (tabId === 'rancho') {
         if (window.SIGABM_GerenteRancho) window.SIGABM_GerenteRancho.render();
-      if (window.SIGABM_GerenteDeslocamento) window.SIGABM_GerenteDeslocamento.render();
+        syncPullFromCloud(true);
+      }
+      if (tabId === 'deslocamento') {
+        if (window.SIGABM_GerenteDeslocamento) window.SIGABM_GerenteDeslocamento.render();
+        syncPullFromCloud(true);
       }
       if (tabId === 'servico') {
         renderServicoTab();
         if (window.SIGABM_AlunoDia) window.SIGABM_AlunoDia.ensureInit();
         if (window.SIGABM_GerenteRancho) window.SIGABM_GerenteRancho.render();
+        if (window.SIGABM_GerenteDeslocamento) window.SIGABM_GerenteDeslocamento.render();
+        if (state.srvSubMode === 'rancho' || state.srvSubMode === 'deslocamento') syncPullFromCloud(true);
       }
       if (tabId === 'simulador') {
         renderSimulator();
@@ -19020,10 +19073,19 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
       switchTab('perfis');
       syncPullFromCloud(true);
       setInterval(() => {
-        if (state.currentUser && (!typeof navigator === 'undefined' || navigator.onLine !== false)) {
+        if (!state.currentUser) return;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+        if (document.visibilityState !== 'visible') return;
+        const isLiveTab = (
+          state.activeTab === 'rancho' ||
+          state.activeTab === 'deslocamento' ||
+          (state.activeTab === 'servico' && (state.srvSubMode === 'rancho' || state.srvSubMode === 'deslocamento'))
+        );
+        const minGap = isLiveTab ? 9500 : 58000;
+        if (Date.now() - lastCloudPullMs >= minGap) {
           syncPullFromCloud(true);
         }
-      }, 60000);
+      }, 10000);
       if (getPendingCloudModules().length > 0) {
         setCloudSyncPillUI('queued', 'Nuvem: Pendente');
         setTimeout(() => { flushPendingCloudQueue(); }, 1200);
@@ -21514,6 +21576,8 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
         const OVERRIDE_KEY = 'sigabm_desloc_override_v1';
         const ANCHOR_KEY = 'sigabm_desloc_anchor_v1';
         const PERIODS_KEY = 'sigabm_desloc_periods_v1';
+        const DELETED_PERIODS_KEY = 'sigabm_desloc_del_periods_v1';
+        let metaPushTimer = null;
         const LAST_CITY_KEY = 'sigabm_desloc_last_city_v1';
         const DEFAULT_ANCHOR_MS = Date.parse('2026-11-23T07:00:00-03:00');
         const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -21661,6 +21725,72 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
 
         function savePeriods(list) {
           try { localStorage.setItem(PERIODS_KEY, JSON.stringify(list)); } catch (e) {}
+        }
+
+        function getDeletedPeriodIds() {
+          try {
+            const arr = JSON.parse(localStorage.getItem(DELETED_PERIODS_KEY) || '[]');
+            return new Set(Array.isArray(arr) ? arr : []);
+          } catch (e) { return new Set(); }
+        }
+
+        function saveDeletedPeriodIds(setObj) {
+          try { localStorage.setItem(DELETED_PERIODS_KEY, JSON.stringify(Array.from(setObj || []))); } catch (e) {}
+        }
+
+        function saveAnchorLocal(obj) {
+          try {
+            if (obj && obj.cadet && Number(obj.anchorMs) > 0) {
+              localStorage.setItem(ANCHOR_KEY, JSON.stringify({ cadet: String(obj.cadet), anchorMs: Number(obj.anchorMs) }));
+            }
+          } catch (e) {}
+        }
+
+        function saveOverrideLocal(obj) {
+          try {
+            if (!obj) localStorage.removeItem(OVERRIDE_KEY);
+            else localStorage.setItem(OVERRIDE_KEY, JSON.stringify(obj));
+          } catch (e) {}
+        }
+
+        function getCloudPayloadData() {
+          return {
+            deslocamentoAnchor: getAnchor(),
+            deslocamentoOverride: getOverride(),
+            deslocamentoPeriods: loadPeriods().slice(0, 10),
+            deletedDeslocamentoPeriodIds: Array.from(getDeletedPeriodIds())
+          };
+        }
+
+        function mergePeriodsFromCloud(remotePeriods) {
+          if (!Array.isArray(remotePeriods) || remotePeriods.length === 0) return;
+          const del = getDeletedPeriodIds();
+          const local = loadPeriods();
+          const byId = {};
+          local.forEach(p => { if (p && p.id && !del.has(p.id)) byId[p.id] = p; });
+          remotePeriods.forEach(rp => {
+            if (!rp || !rp.id || del.has(rp.id)) return;
+            const lp = byId[rp.id];
+            if (!lp) {
+              byId[rp.id] = { ...rp, entries: { ...(rp.entries || {}) } };
+            } else {
+              const mergedEntries = { ...(lp.entries || {}) };
+              Object.keys(rp.entries || {}).forEach(cad => {
+                const le = mergedEntries[cad];
+                const re = rp.entries[cad];
+                if (!le || (re && Number(re.updatedAt || 0) >= Number(le.updatedAt || 0))) {
+                  mergedEntries[cad] = re;
+                }
+              });
+              const useRemoteMeta = Number(rp.updatedAt || 0) >= Number(lp.updatedAt || 0);
+              byId[rp.id] = {
+                ...(useRemoteMeta ? rp : lp),
+                entries: mergedEntries
+              };
+            }
+          });
+          const mergedList = Object.values(byId).sort((a, b) => Number(b.createdAt || b.updatedAt || 0) - Number(a.createdAt || a.updatedAt || 0));
+          if (mergedList.length > 0) savePeriods(mergedList);
         }
 
         function getActivePeriod() {
@@ -21812,9 +21942,30 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
             const depEl = document.getElementById('dsMyDepartInput');
             const retEl = document.getElementById('dsMyReturnInput');
             const cityEl = document.getElementById('dsMyCityInput');
-            if (depEl && !depEl.value) depEl.value = (myEntry && myEntry.depart) || period.defaultDepart || '';
-            if (retEl && !retEl.value) retEl.value = (myEntry && myEntry.ret) || period.defaultReturn || '';
+            const minD = period.defaultDepart || '';
+            const maxD = period.defaultReturn || '';
+            if (depEl) {
+              depEl.min = minD;
+              depEl.max = maxD;
+              if (!depEl.value || (minD && depEl.value < minD) || (maxD && depEl.value > maxD)) {
+                depEl.value = (myEntry && myEntry.depart && (!minD || myEntry.depart >= minD) && (!maxD || myEntry.depart <= maxD))
+                  ? myEntry.depart : minD;
+              }
+            }
+            if (retEl) {
+              const effMinRet = (depEl && depEl.value && (!minD || depEl.value >= minD)) ? depEl.value : minD;
+              retEl.min = effMinRet;
+              retEl.max = maxD;
+              if (!retEl.value || (effMinRet && retEl.value < effMinRet) || (maxD && retEl.value > maxD)) {
+                retEl.value = (myEntry && myEntry.ret && (!effMinRet || myEntry.ret >= effMinRet) && (!maxD || myEntry.ret <= maxD))
+                  ? myEntry.ret : maxD;
+              }
+            }
             if (cityEl && !cityEl.value) cityEl.value = (myEntry && myEntry.city) || '';
+            const hintEl = document.getElementById('dsMyAllowedRangeHint');
+            if (hintEl) {
+              hintEl.textContent = (minD && maxD) ? `Período permitido: ${fmtBrDate(minD)} a ${fmtBrDate(maxD)}` : '';
+            }
             const lastC = getLastCity(curUser);
             const btnRep = document.getElementById('dsBtnRepeatLastCity');
             if (btnRep) {
@@ -21969,6 +22120,36 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
           render();
         }
 
+        function onMyDepartChange() {
+          const { period } = getActivePeriod();
+          const depEl = document.getElementById('dsMyDepartInput');
+          const retEl = document.getElementById('dsMyReturnInput');
+          if (!depEl || !retEl) return;
+          const minD = period.defaultDepart || '';
+          const maxD = period.defaultReturn || '';
+          if (minD && depEl.value && depEl.value < minD) depEl.value = minD;
+          if (maxD && depEl.value && depEl.value > maxD) depEl.value = maxD;
+          retEl.min = depEl.value || minD;
+          retEl.max = maxD;
+          if (retEl.value && depEl.value && retEl.value < depEl.value) retEl.value = depEl.value;
+          if (maxD && retEl.value && retEl.value > maxD) retEl.value = maxD;
+        }
+
+        function onMgrDepartChange() {
+          const { period } = getActivePeriod();
+          const depEl = document.getElementById('dsMgrDepartInput');
+          const retEl = document.getElementById('dsMgrReturnInput');
+          if (!depEl || !retEl) return;
+          const minD = period.defaultDepart || '';
+          const maxD = period.defaultReturn || '';
+          if (minD && depEl.value && depEl.value < minD) depEl.value = minD;
+          if (maxD && depEl.value && depEl.value > maxD) depEl.value = maxD;
+          retEl.min = depEl.value || minD;
+          retEl.max = maxD;
+          if (retEl.value && depEl.value && retEl.value < depEl.value) retEl.value = depEl.value;
+          if (maxD && retEl.value && retEl.value > maxD) retEl.value = maxD;
+        }
+
         function selectMyChoice(choice) {
           const { list, period } = getActivePeriod();
           if (period.locked) { showToast('Período fechado pelo Gerente.'); return; }
@@ -21980,6 +22161,7 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
             period.entries[curUser] = { status: 'no', updatedAt: Date.now() };
             savePeriods(list);
             showToast('Confirmado: Não deslocarei.');
+            syncSafeMergeAndPush(['deslocamento']);
           }
           render();
         }
@@ -21999,6 +22181,12 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
           const city = (document.getElementById('dsMyCityInput')?.value || '').trim();
           if (!depart || !ret) { showToast('Informe as datas de saída e retorno.'); return; }
           if (ret < depart) { showToast('A data de retorno não pode ser anterior à saída.'); return; }
+          const minD = period.defaultDepart || '';
+          const maxD = period.defaultReturn || '';
+          if ((minD && depart < minD) || (maxD && depart > maxD) || (minD && ret < minD) || (maxD && ret > maxD)) {
+            showToast(`As datas devem estar entre ${fmtBrDate(minD)} e ${fmtBrDate(maxD)}.`);
+            return;
+          }
           if (!city) { showToast('Informe a cidade de destino.'); return; }
 
           period.entries = period.entries || {};
@@ -22007,6 +22195,7 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
           savePeriods(list);
           showToast('Pretensão de deslocamento confirmada.');
           render();
+          syncSafeMergeAndPush(['deslocamento']);
         }
 
         function setManagerSubView(v) {
@@ -22033,6 +22222,7 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
           const { list, period } = getActivePeriod();
           if (period) {
             period.manager = newMgr;
+            period.updatedAt = Date.now();
             savePeriods(list);
           }
         }
@@ -22048,6 +22238,7 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
           modConfigOpen = false;
           showToast(`Gerente desta semana alterado para ${val}.`);
           render();
+          syncSafeMergeAndPush(['deslocamento']);
         }
 
         function recalibrateRotation() {
@@ -22060,6 +22251,7 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
           modConfigOpen = false;
           showToast(`Escala de rodízio recalibrada a partir de ${val}.`);
           render();
+          syncSafeMergeAndPush(['deslocamento']);
         }
 
         function clearOverride() {
@@ -22069,6 +22261,7 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
           modConfigOpen = false;
           showToast('Rodízio automático restaurado.');
           render();
+          syncSafeMergeAndPush(['deslocamento']);
         }
 
         function openNewPeriodModal() {
@@ -22104,6 +22297,8 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
             cursoLine: '2º CFO 2025 - TURMA ESPADARTES',
             manager: rot.current,
             locked: false,
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
             entries: {}
           };
           list.unshift(newP);
@@ -22112,25 +22307,32 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
           closeNewPeriodModal();
           showToast('Novo período criado.');
           render();
+          syncSafeMergeAndPush(['deslocamento']);
         }
 
         function toggleLockPeriod() {
           const { list, period } = getActivePeriod();
           period.locked = !period.locked;
+          period.updatedAt = Date.now();
           savePeriods(list);
           showToast(period.locked ? 'Período travado.' : 'Período reaberto.');
           render();
+          syncSafeMergeAndPush(['deslocamento']);
         }
 
         function deleteCurrentPeriod() {
           const { list, period } = getActivePeriod();
           if (list.length <= 1) { showToast('Mantenha ao menos um período ativo.'); return; }
           if (!confirm(`Excluir o período "${period.title}"?`)) return;
+          const del = getDeletedPeriodIds();
+          del.add(period.id);
+          saveDeletedPeriodIds(del);
           const nextList = list.filter(p => p.id !== period.id);
           savePeriods(nextList);
           selectedPeriodId = nextList[0].id;
           showToast('Período excluído.');
           render();
+          syncSafeMergeAndPush(['deslocamento']);
         }
 
         function updatePeriodMeta() {
@@ -22138,8 +22340,11 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
           period.cursoLine = document.getElementById('dsMetaCursoInput')?.value || period.cursoLine;
           period.title = document.getElementById('dsMetaTitleInput')?.value || period.title;
           period.manager = document.getElementById('dsMetaRespInput')?.value || period.manager;
+          period.updatedAt = Date.now();
           savePeriods(list);
           render();
+          clearTimeout(metaPushTimer);
+          metaPushTimer = setTimeout(() => syncSafeMergeAndPush(['deslocamento']), 650);
         }
 
         function openMgrEditModal(cadet) {
@@ -22152,8 +22357,10 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
           const dEl = document.getElementById('dsMgrDepartInput');
           const rEl = document.getElementById('dsMgrReturnInput');
           const cEl = document.getElementById('dsMgrCityInput');
-          if (dEl) dEl.value = (e && e.depart) || period.defaultDepart || '';
-          if (rEl) rEl.value = (e && e.ret) || period.defaultReturn || '';
+          const minD = period.defaultDepart || '';
+          const maxD = period.defaultReturn || '';
+          if (dEl) { dEl.min = minD; dEl.max = maxD; dEl.value = (e && e.depart) || minD; }
+          if (rEl) { rEl.min = (dEl && dEl.value) || minD; rEl.max = maxD; rEl.value = (e && e.ret) || maxD; }
           if (cEl) cEl.value = (e && e.city) || getLastCity(cadet) || '';
           setMgrEditChoice(mgrEditingChoice);
           const m = document.getElementById('dsMgrEditModal');
@@ -22184,8 +22391,14 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
             const depart = document.getElementById('dsMgrDepartInput')?.value || '';
             const ret = document.getElementById('dsMgrReturnInput')?.value || '';
             const city = (document.getElementById('dsMgrCityInput')?.value || '').trim();
+            const minD = period.defaultDepart || '';
+            const maxD = period.defaultReturn || '';
             if (!depart || !ret || ret < depart || !city) {
               showToast('Verifique datas e cidade.');
+              return;
+            }
+            if ((minD && depart < minD) || (maxD && depart > maxD) || (minD && ret < minD) || (maxD && ret > maxD)) {
+              showToast(`As datas devem estar entre ${fmtBrDate(minD)} e ${fmtBrDate(maxD)}.`);
               return;
             }
             period.entries[mgrEditingCadet] = { status: 'yes', depart, ret, city, updatedAt: Date.now() };
@@ -22195,6 +22408,7 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
           closeMgrEditModal();
           showToast(`Registro de ${mgrEditingCadet} atualizado.`);
           render();
+          syncSafeMergeAndPush(['deslocamento']);
         }
 
         function copyPendingCadets() {
@@ -22283,7 +22497,9 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
           setManagerSubView, toggleModConfig, saveOverrideThisWeek, recalibrateRotation, clearOverride,
           openNewPeriodModal, closeNewPeriodModal, createNewPeriod, toggleLockPeriod, deleteCurrentPeriod,
           updatePeriodMeta, openMgrEditModal, closeMgrEditModal, setMgrEditChoice, saveMgrEdit,
-          copyPendingCadets, exportSelectedFormat
+          copyPendingCadets, exportSelectedFormat, onMyDepartChange, onMgrDepartChange,
+          getCloudPayloadData, mergePeriodsFromCloud, getDeletedPeriodIds, saveDeletedPeriodIds,
+          saveAnchorLocal, saveOverrideLocal
         };
       })();
 
