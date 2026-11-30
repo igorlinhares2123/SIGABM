@@ -17983,7 +17983,11 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
     let isCloudPushInFlight = false;
     let activeCloudPushPromise = null;
     let lastCloudPullMs = 0;
+    let lastLocalPushMs = 0;
+    let hasPushedTfm2CleanupThisSession = false;
     let firebaseEventSource = null;
+    let syncingPillDelayTimer = null;
+    let currentCloudPillKind = '';
 
     function startFirebaseRealtimeListener() {
       if (typeof EventSource === 'undefined') return;
@@ -17991,7 +17995,7 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
       try {
         const es = new EventSource(`${FIREBASE_RTDB_BASE}.json`);
         const handleStreamEvent = (ev) => {
-          if (isCloudPushInFlight) return;
+          if (isCloudPushInFlight || (Date.now() - lastLocalPushMs < 1500)) return;
           try {
             const msg = JSON.parse(ev.data || '{}');
             if (!msg || msg.data === null || msg.data === undefined) return;
@@ -18120,7 +18124,8 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
           // Apply local override & purge accidental TFM 2 grades/pauta AFTER libraryDocs so doc-pauta-sub-28 is also removed!
           const cloudHadTfm2Dirty = ensureAccidentalTfm2ResetOnce();
           loadSavedCustomSubjectPautas();
-          if (cloudHadTfm2Dirty) {
+          if (cloudHadTfm2Dirty && !hasPushedTfm2CleanupThisSession) {
+            hasPushedTfm2CleanupThisSession = true;
             setTimeout(() => { syncPushToCloud(true, true); }, 300);
           }
           if (json.cadetRoles && typeof json.cadetRoles === 'object') {
@@ -18265,23 +18270,37 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
     function setCloudSyncPillUI(statusKind, customText) {
       const pill = document.getElementById('cloudSyncStatusPill');
       if (!pill) return;
-      const fullTitle = customText || 'Status da nuvem';
-      pill.title = fullTitle;
-      const baseCls = 'inline-flex items-center gap-1 px-1.5 py-1 sm:px-2 sm:py-1 rounded-md font-bold text-[9.5px] sm:text-[10.5px] whitespace-nowrap mono-num transition';
+      const applyNow = (kind, text) => {
+        const fullTitle = text || 'Status da nuvem';
+        pill.title = fullTitle;
+        const baseCls = 'inline-flex items-center gap-1 px-1.5 py-1 sm:px-2 sm:py-1 rounded-md font-bold text-[9.5px] sm:text-[10.5px] whitespace-nowrap mono-num transition';
+        if (kind === 'syncing') {
+          if (currentCloudPillKind === 'syncing') return;
+          currentCloudPillKind = 'syncing';
+          pill.className = `${baseCls} bg-amber-50 border border-amber-400 text-amber-950`;
+          pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse shrink-0"></span><span>Salvando</span>`;
+        } else if (kind === 'synced') {
+          currentCloudPillKind = 'synced';
+          pill.className = `${baseCls} bg-emerald-50 border border-emerald-400 text-emerald-900`;
+          pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span><span>Nuvem OK</span>`;
+        } else if (kind === 'queued') {
+          currentCloudPillKind = 'queued';
+          pill.className = `${baseCls} bg-red-50 border border-red-400 text-[#DA291C]`;
+          pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#DA291C] shrink-0"></span><span>Pendente</span>`;
+        } else {
+          currentCloudPillKind = 'idle';
+          pill.className = `${baseCls} bg-slate-100 border border-slate-300 text-slate-700`;
+          pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0"></span><span>Nuvem</span>`;
+        }
+      };
+
       if (statusKind === 'syncing') {
-        pill.className = `${baseCls} bg-amber-50 border border-amber-400 text-amber-950`;
-        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse shrink-0"></span><span>Salvando</span>`;
-      } else if (statusKind === 'synced') {
-        const timeMatch = String(customText || '').match(/\d{2}:\d{2}/);
-        const shortLbl = timeMatch ? `OK ${timeMatch[0]}` : 'Nuvem OK';
-        pill.className = `${baseCls} bg-emerald-50 border border-emerald-400 text-emerald-900`;
-        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span><span>${shortLbl}</span>`;
-      } else if (statusKind === 'queued') {
-        pill.className = `${baseCls} bg-red-50 border border-red-400 text-[#DA291C]`;
-        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#DA291C] shrink-0"></span><span>Pendente</span>`;
+        clearTimeout(syncingPillDelayTimer);
+        syncingPillDelayTimer = setTimeout(() => applyNow('syncing', customText), 900);
       } else {
-        pill.className = `${baseCls} bg-slate-100 border border-slate-300 text-slate-700`;
-        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0"></span><span>Nuvem</span>`;
+        clearTimeout(syncingPillDelayTimer);
+        syncingPillDelayTimer = null;
+        applyNow(statusKind, customText);
       }
     }
 
@@ -18310,7 +18329,7 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
       try {
         localStorage.setItem(SIGABM_PENDING_QUEUE_KEY, JSON.stringify(nextArr));
       } catch (e) {}
-      setCloudSyncPillUI('queued', `Nuvem: ${nextArr.length} pendente(s)`);
+      // Não pisca 'Pendente' antes de tentar o envio imediato no Firebase
     }
 
     function clearPendingCloudModules() {
@@ -18463,6 +18482,7 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
           };
         }
 
+        lastLocalPushMs = Date.now();
         const fbRes = await fetch(`${FIREBASE_RTDB_BASE}.json`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json;charset=utf-8' },
