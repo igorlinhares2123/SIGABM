@@ -111,6 +111,71 @@
       cursor: not-allowed;
       opacity: 0.72;
     }
+    /* Deslocamento: Botões 3D táteis e tabela MIVIC */
+    .ds-choice-btn {
+      width: 100%;
+      padding: 13px 12px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      color: #0f172a;
+      border: 1.5px solid #94a3b8;
+      border-bottom: 4px solid #64748b;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.08);
+      text-align: center;
+    }
+    .ds-choice-btn:hover:not(:disabled) {
+      border-color: #475569;
+    }
+    .ds-choice-btn.is-active-yes {
+      background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%);
+      color: #ffffff;
+      border-color: #991b1b;
+      border-bottom: 4px solid #450a0a;
+      transform: translateY(1px);
+    }
+    .ds-choice-btn.is-active-no {
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      color: #ffffff;
+      border-color: #0f172a;
+      border-bottom: 4px solid #020617;
+      transform: translateY(1px);
+    }
+    .ds-choice-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.65;
+    }
+    .ds-mivic-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: Verdana, Geneva, Tahoma, sans-serif;
+      font-size: 9.8px;
+      color: #000000;
+      background: #ffffff;
+      margin-top: 8px;
+    }
+    .ds-mivic-table th, .ds-mivic-table td {
+      border: 1px solid #000000;
+      padding: 6px 5px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .ds-mivic-table thead th {
+      background: #f3f4f6;
+      color: #000000;
+      font-weight: 700;
+      font-size: 9.2px;
+      border-bottom: 1.5px solid #000000;
+    }
+    .ds-mivic-table td.ds-name-col {
+      text-align: left;
+      padding-left: 7px;
+    }
 
     /* Modais próprios do Rancho (fundo branco explícito e alto contraste) */
     .rn-modal-box {
@@ -4784,13 +4849,244 @@
 
       </div>
 
-      <!-- SUBMÓDULO: GERENTE DE DESLOCAMENTO (ESTRUTURA RESERVADA) -->
+      <!-- SUBMÓDULO: GERENTE DE DESLOCAMENTO -->
       <div id="srvPanelDeslocamento" class="hidden space-y-3">
-        <div class="bg-white border border-slate-300 rounded-xl p-6 text-center space-y-2 shadow-xs text-xs">
-          <span class="px-2.5 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-700 font-bold text-[10px] uppercase">Em desenvolvimento</span>
-          <h3 class="text-sm font-bold text-slate-950 uppercase">Gerente de Deslocamento</h3>
-          <p class="text-slate-600 max-w-md mx-auto">Painel de controle de deslocamento, viaturas e embarque do Corpo de Alunos. Espaço reservado para implantação na próxima etapa.</p>
+
+        <!-- Aviso para quem não é gerente nem moderador -->
+        <div id="dsNonManagerGateBox" class="hidden bg-white border border-slate-300 rounded-xl p-5 text-center space-y-3 shadow-xs text-xs">
+          <div class="space-y-1">
+            <h3 class="text-sm font-bold text-slate-950 uppercase">Acesso do Gerente de Deslocamento</h3>
+            <p id="dsNonManagerGateDesc" class="text-slate-600 max-w-md mx-auto">Gerente atual: —</p>
+          </div>
+          <button type="button" onclick="switchTab('deslocamento')" class="px-4 py-2 rounded-lg bg-[#DA291C] hover:bg-[#B01E14] text-white font-bold text-xs uppercase cursor-pointer">
+            Abrir Minha Sinalização
+          </button>
         </div>
+
+        <!-- Painel Executivo do Gerente de Deslocamento -->
+        <div id="dsManagerFullWorkspace" class="space-y-3">
+
+          <!-- Barra Superior Enxuta -->
+          <div class="bg-white border border-slate-300 rounded-xl p-3 shadow-xs space-y-2.5 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-bold uppercase">Gerente</span>
+                <strong id="lblGerenteDeslocAtual" class="text-slate-950 font-bold text-xs">VAZ</strong>
+                <span id="lblGerenteDeslocNextLine" class="text-[10.5px] text-slate-600"></span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" id="btnToggleDeslocModConfig" onclick="window.SIGABM_GerenteDeslocamento.toggleModConfig()" class="hidden h-7 px-2.5 rounded bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold text-[10px] uppercase cursor-pointer">Alterar Gerente</button>
+              </div>
+            </div>
+
+            <!-- Painel Retrátil de Alteração de Gerente (Apenas Moderadores) -->
+            <div id="boxDesignarDesloc" class="hidden p-2.5 rounded-lg bg-slate-50 border border-slate-300 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <label for="selGerenteDesloc" class="text-[10.5px] font-bold text-slate-700">Militar:</label>
+                <select id="selGerenteDesloc" class="h-8 bg-white border border-slate-300 rounded px-2 text-xs font-bold text-slate-900 cursor-pointer"></select>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="window.SIGABM_GerenteDeslocamento.saveOverrideThisWeek()" class="h-8 px-2.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-bold text-[10px] uppercase cursor-pointer">Apenas esta semana</button>
+                <button type="button" onclick="window.SIGABM_GerenteDeslocamento.recalibrateRotation()" class="h-8 px-2.5 rounded bg-white hover:bg-slate-100 border border-slate-300 text-slate-900 font-bold text-[10px] uppercase cursor-pointer">Definir na escala</button>
+                <button type="button" id="btnLimparOverrideDesloc" onclick="window.SIGABM_GerenteDeslocamento.clearOverride()" class="hidden h-8 px-2.5 rounded bg-red-50 hover:bg-red-100 border border-red-200 text-[#DA291C] font-bold text-[10px] uppercase cursor-pointer">Voltar automático</button>
+              </div>
+            </div>
+
+            <!-- Linha do Período + Controles -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-1 min-w-0">
+                <select id="dsPeriodSelect" onchange="window.SIGABM_GerenteDeslocamento.selectPeriod(this.value)" class="h-8 flex-1 sm:max-w-[260px] bg-slate-50 border border-slate-300 rounded-lg px-2 text-xs font-bold text-slate-950 focus:border-[#DA291C] cursor-pointer"></select>
+                <span id="dsPeriodLockBadge" class="px-2 py-1 rounded text-[10px] font-bold uppercase bg-emerald-100 text-emerald-900 border border-emerald-300 shrink-0">Aberta</span>
+                <span id="dsProgressPill" class="px-2 py-1 rounded bg-slate-100 border border-slate-300 text-slate-900 text-[10px] font-bold mono-num shrink-0">0/29</span>
+              </div>
+              <div id="dsManagerPeriodControls" class="hidden flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="window.SIGABM_GerenteDeslocamento.openNewPeriodModal()" class="h-8 px-2.5 rounded-lg bg-[#DA291C] hover:bg-[#B01E14] text-white font-bold text-[10px] uppercase cursor-pointer">+ Período</button>
+                <button type="button" id="dsBtnToggleLock" onclick="window.SIGABM_GerenteDeslocamento.toggleLockPeriod()" class="h-8 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-[10px] uppercase cursor-pointer">Travar</button>
+                <button type="button" onclick="window.SIGABM_GerenteDeslocamento.deleteCurrentPeriod()" class="h-8 px-2 rounded-lg bg-white hover:bg-red-50 border border-slate-300 text-[#DA291C] font-bold text-[10px] uppercase cursor-pointer">Excluir</button>
+              </div>
+            </div>
+
+            <!-- Navegação 2 Vistas -->
+            <div class="grid grid-cols-2 gap-1.5 pt-1">
+              <button type="button" id="dsBtnViewDoc" onclick="window.SIGABM_GerenteDeslocamento.setManagerSubView('doc')" class="py-2 px-3 rounded-lg font-bold uppercase tracking-wide text-[11px] bg-slate-900 text-white border-b-2 border-[#DA291C] cursor-pointer transition text-center">
+                1. Documento Oficial e Emissão
+              </button>
+              <button type="button" id="dsBtnViewConf" onclick="window.SIGABM_GerenteDeslocamento.setManagerSubView('conferencia')" class="py-2 px-3 rounded-lg font-bold uppercase tracking-wide text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 cursor-pointer transition text-center">
+                2. Conferência Nominal
+              </button>
+            </div>
+          </div>
+
+          <!-- VISTA 1: DOCUMENTO OFICIAL A4 RETRATO (MIVIC) -->
+          <div id="dsMgrViewDoc" class="space-y-3">
+            <div class="bg-white border border-slate-300 rounded-xl p-3.5 shadow-xs space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+                <div class="flex items-center gap-1.5 flex-1 sm:flex-none">
+                  <select id="dsExportFormatSelect" aria-label="Formato de emissão" class="h-8 flex-1 sm:w-52 px-2 rounded-lg bg-slate-50 border border-slate-300 text-slate-950 font-bold text-[11px] focus:outline-none focus:border-[#DA291C] cursor-pointer">
+                    <option value="pdf">PDF / Impressão (A4 Vertical)</option>
+                    <option value="docx">Documento Word (.docx)</option>
+                    <option value="png">Imagem (PNG)</option>
+                    <option value="whatsapp">Copiar Lista (WhatsApp)</option>
+                  </select>
+                  <button type="button" onclick="window.SIGABM_GerenteDeslocamento.exportSelectedFormat()" class="h-8 px-3.5 rounded-lg bg-[#DA291C] hover:bg-[#B01E14] text-white font-bold text-[10.5px] uppercase cursor-pointer shrink-0">Exportar</button>
+                </div>
+                <span id="dsDocTravelersCountPill" class="text-[11px] font-bold text-slate-700 mono-num">0 militares em deslocamento</span>
+              </div>
+
+              <!-- Ajuste Opcional de Cabeçalho / Assinatura -->
+              <details class="bg-slate-50 border border-slate-200 rounded-lg overflow-hidden text-xs">
+                <summary class="px-3 py-2 font-bold text-slate-700 hover:bg-slate-100 cursor-pointer select-none">
+                  Editar cabeçalho ou assinatura
+                </summary>
+                <div class="p-3 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-2 bg-white">
+                  <div>
+                    <label class="block text-[9.5px] font-bold text-slate-600 mb-0.5">Curso / Turma</label>
+                    <input id="dsMetaCursoInput" type="text" oninput="window.SIGABM_GerenteDeslocamento.updatePeriodMeta()" class="w-full h-8 px-2 rounded border border-slate-300 bg-white text-xs font-bold text-slate-900" />
+                  </div>
+                  <div>
+                    <label class="block text-[9.5px] font-bold text-slate-600 mb-0.5">Título do Período</label>
+                    <input id="dsMetaTitleInput" type="text" oninput="window.SIGABM_GerenteDeslocamento.updatePeriodMeta()" class="w-full h-8 px-2 rounded border border-slate-300 bg-white text-xs font-bold text-slate-900" />
+                  </div>
+                  <div>
+                    <label class="block text-[9.5px] font-bold text-slate-600 mb-0.5">Assinatura do Gerente</label>
+                    <input id="dsMetaRespInput" type="text" oninput="window.SIGABM_GerenteDeslocamento.updatePeriodMeta()" class="w-full h-8 px-2 rounded border border-slate-300 bg-white text-xs font-bold text-slate-900" />
+                  </div>
+                </div>
+              </details>
+
+              <!-- Folha Oficial A4 Retrato (Padrão MIVIC-CBMBA) -->
+              <div class="overflow-x-auto pb-1">
+                <div id="dsOfficialSheet" class="rn-a4-portrait-sheet min-w-[640px]">
+                  <div class="rn-mivic-header">
+                    <img id="dsCrestCbmba" src="img/brasao_cbmba.png" crossOrigin="anonymous" alt="Brasão CBMBA" class="rn-crest-cbmba" />
+                    <div class="rn-mivic-header-lines">
+                      <div>CORPO DE BOMBEIROS MILITAR DA BAHIA</div>
+                      <div>ACADEMIA DE BOMBEIROS MILITAR</div>
+                      <div>CURSO DE FORMAÇÃO DE OFICIAIS</div>
+                      <div id="dsDocCursoLine">2º CFO 2025 - TURMA ESPADARTES</div>
+                    </div>
+                    <img id="dsCrestAbm" src="img/brasao_abm.png" crossOrigin="anonymous" alt="Brasão ABM" class="rn-crest-abm" />
+                  </div>
+
+                  <div class="rn-mivic-banner">
+                    <div id="dsDocBannerLine">PRETENSÕES DE DESLOCAMENTO</div>
+                  </div>
+
+                  <div id="dsOfficialTableWrap"></div>
+
+                  <div id="dsDocFooterSig" class="pt-9 text-center text-[11px] text-black"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- VISTA 2: CONFERÊNCIA NOMINAL -->
+          <div id="dsMgrViewConf" class="hidden space-y-3">
+            <div class="bg-white border border-slate-300 rounded-xl p-3.5 shadow-xs space-y-3 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+                <div class="flex flex-wrap items-center gap-3">
+                  <span class="font-bold text-slate-900">Confirmados: <strong id="dsConfCount" class="mono-num">0</strong>/29</span>
+                  <span class="font-bold text-emerald-800">Viajam: <strong id="dsTravelCount" class="mono-num">0</strong></span>
+                  <span class="font-bold text-[#DA291C]">Pendentes: <strong id="dsPendCount" class="mono-num">29</strong></span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <select id="dsConfStatusFilter" onchange="window.SIGABM_GerenteDeslocamento.renderConfRoster()" class="h-7 bg-slate-50 border border-slate-300 rounded px-2 text-[11px] font-bold text-slate-900 cursor-pointer">
+                    <option value="all">Todos (29)</option>
+                    <option value="yes">Vão se deslocar</option>
+                    <option value="no">Não vão</option>
+                    <option value="pending">Pendentes</option>
+                  </select>
+                  <button type="button" onclick="window.SIGABM_GerenteDeslocamento.copyPendingCadets()" class="h-7 px-2.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-bold text-[10px] uppercase cursor-pointer">
+                    Copiar Pendentes
+                  </button>
+                </div>
+              </div>
+
+              <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                <div id="dsProgressBarFill" class="bg-slate-900 h-1.5 transition-all duration-200" style="width: 0%"></div>
+              </div>
+
+              <div class="border border-slate-300 rounded-lg overflow-hidden">
+                <div class="max-h-96 overflow-y-auto">
+                  <table class="w-full text-left border-collapse clean-table">
+                    <thead class="sticky top-0 z-10">
+                      <tr>
+                        <th class="w-10 text-center">Nº</th>
+                        <th>Militar</th>
+                        <th class="w-24 text-center">Situação</th>
+                        <th>Saída / Retorno / Local</th>
+                        <th class="w-16 text-center">Ação</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dsConfRosterBody" class="divide-y divide-slate-200 text-xs"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Modal: Novo Período de Deslocamento -->
+        <div id="dsNewPeriodModal" class="mf-modal-backdrop" onclick="if(event.target.id==='dsNewPeriodModal') window.SIGABM_GerenteDeslocamento.closeNewPeriodModal()">
+          <div class="rn-modal-box" style="max-width:390px;">
+            <div class="rn-modal-head">
+              <h4 class="text-xs font-bold uppercase">Novo Período de Deslocamento</h4>
+              <button type="button" onclick="window.SIGABM_GerenteDeslocamento.closeNewPeriodModal()" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer">X</button>
+            </div>
+            <div class="rn-modal-body space-y-2.5 text-xs">
+              <div>
+                <label for="dsNewTitleInput" class="block font-bold text-slate-700 mb-1">Descrição do Período</label>
+                <input id="dsNewTitleInput" type="text" placeholder="Ex: Final de Semana (04/12 a 06/12)" class="w-full h-9 px-2.5 rounded-lg border border-slate-300 bg-slate-50 font-bold text-slate-950" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="dsNewDepartInput" class="block font-bold text-slate-700 mb-1">Saída Padrão</label>
+                  <input id="dsNewDepartInput" type="date" class="w-full h-9 px-2 rounded-lg border border-slate-300 bg-slate-50 font-bold text-slate-950" />
+                </div>
+                <div>
+                  <label for="dsNewReturnInput" class="block font-bold text-slate-700 mb-1">Retorno Padrão</label>
+                  <input id="dsNewReturnInput" type="date" class="w-full h-9 px-2 rounded-lg border border-slate-300 bg-slate-50 font-bold text-slate-950" />
+                </div>
+              </div>
+              <button type="button" onclick="window.SIGABM_GerenteDeslocamento.createNewPeriod()" class="w-full py-2.5 rounded-lg bg-[#DA291C] hover:bg-[#B01E14] text-white font-bold text-xs uppercase cursor-pointer">Criar Período</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal: Gerente Editar Militar -->
+        <div id="dsMgrEditModal" class="mf-modal-backdrop" onclick="if(event.target.id==='dsMgrEditModal') window.SIGABM_GerenteDeslocamento.closeMgrEditModal()">
+          <div class="rn-modal-box" style="max-width:400px;">
+            <div class="rn-modal-head">
+              <h4 id="dsMgrEditTitle" class="text-xs font-bold uppercase">Editar Deslocamento</h4>
+              <button type="button" onclick="window.SIGABM_GerenteDeslocamento.closeMgrEditModal()" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer">X</button>
+            </div>
+            <div class="rn-modal-body space-y-3 text-xs">
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="dsMgrBtnYes" onclick="window.SIGABM_GerenteDeslocamento.setMgrEditChoice('yes')" class="ds-choice-btn">Vai se deslocar</button>
+                <button type="button" id="dsMgrBtnNo" onclick="window.SIGABM_GerenteDeslocamento.setMgrEditChoice('no')" class="ds-choice-btn">Não vai</button>
+              </div>
+              <div id="dsMgrEditFields" class="space-y-2">
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-0.5">Saída</label>
+                    <input id="dsMgrDepartInput" type="date" class="w-full h-9 px-2 rounded-lg border border-slate-300 bg-slate-50 font-bold text-slate-950" />
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-0.5">Retorno</label>
+                    <input id="dsMgrReturnInput" type="date" class="w-full h-9 px-2 rounded-lg border border-slate-300 bg-slate-50 font-bold text-slate-950" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-0.5">Cidade / UF</label>
+                  <input id="dsMgrCityInput" type="text" placeholder="Ex: Feira de Santana" class="w-full h-9 px-2.5 rounded-lg border border-slate-300 bg-slate-50 font-bold text-slate-950" />
+                </div>
+              </div>
+              <button type="button" onclick="window.SIGABM_GerenteDeslocamento.saveMgrEdit()" class="w-full py-2.5 rounded-lg bg-[#DA291C] hover:bg-[#B01E14] text-white font-bold text-xs uppercase cursor-pointer">Salvar Alteração</button>
+            </div>
+          </div>
+        </div>
+
       </div>
     </section>
 
@@ -4872,14 +5168,89 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- TAB DESLOCAMENTO (ROTINA DA ABM - ESTRUTURA RESERVADA)                -->
+    <!-- TAB DESLOCAMENTO (ROTINA DA ABM - SINALIZAÇÃO INDIVIDUAL DO CADETE)   -->
     <!-- ===================================================================== -->
     <section id="tab-deslocamento" class="tab-panel hidden space-y-3.5">
-      <div class="bg-white border border-slate-300 rounded-xl p-6 text-center space-y-2.5 shadow-xs text-xs">
-        <span class="px-2.5 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-700 font-bold text-[10px] uppercase">Em desenvolvimento</span>
-        <h2 class="text-base font-extrabold text-slate-950 uppercase">Deslocamento</h2>
-        <p class="text-slate-600 max-w-md mx-auto">Módulo reservado para marcação e organização dos deslocamentos da turma na ABM.</p>
+
+      <!-- Cabeçalho Enxuto -->
+      <div class="bg-white border border-slate-300 rounded-xl p-3.5 shadow-xs space-y-2.5 text-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-950">Deslocamento</h2>
+            <p class="text-[11px] text-slate-600">Gerente: <strong id="dsCadetGerenteLbl" class="text-slate-900">VAZ</strong></p>
+          </div>
+          <button type="button" id="dsBtnShortcutToManager" onclick="switchTab('servico'); setServicoSubMode('deslocamento');" class="hidden px-3 py-1.5 rounded-lg bg-[#DA291C] hover:bg-[#B01E14] text-white font-bold text-[10.5px] uppercase cursor-pointer shrink-0">
+            Painel do Gerente
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-1 min-w-0">
+            <label for="dsCadetPeriodSelect" class="font-bold text-slate-700 shrink-0">Período:</label>
+            <select id="dsCadetPeriodSelect" onchange="window.SIGABM_GerenteDeslocamento.selectPeriod(this.value)" class="h-9 flex-1 sm:max-w-xs bg-slate-50 border border-slate-300 rounded-lg px-2.5 text-xs font-bold text-slate-950 focus:border-[#DA291C] cursor-pointer"></select>
+            <span id="dsCadetLockBadge" class="px-2 py-1 rounded text-[10px] font-bold uppercase bg-emerald-100 text-emerald-900 border border-emerald-300 shrink-0">Aberta</span>
+          </div>
+          <span id="dsCadetProgressPill" class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-300 font-bold text-slate-800 mono-num text-[11px]">0/29 confirmados</span>
+        </div>
       </div>
+
+      <!-- Cartão 3D de Sinalização Individual -->
+      <div class="bg-white border-2 border-slate-300 rounded-xl p-4 shadow-xs space-y-3.5 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 class="text-xs sm:text-sm font-bold uppercase text-slate-950">Minha Pretensão</h3>
+            <span id="dsMyIdentityBadge" class="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-bold uppercase">CAD BM</span>
+          </div>
+          <span id="dsMyStatusBadge" class="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-100 text-amber-900 border border-amber-300">Pendente</span>
+        </div>
+
+        <!-- 2 Botões 3D Principais -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button type="button" id="dsBtnChoiceYes" onclick="window.SIGABM_GerenteDeslocamento.selectMyChoice('yes')" class="ds-choice-btn">
+            Vou me deslocar
+          </button>
+          <button type="button" id="dsBtnChoiceNo" onclick="window.SIGABM_GerenteDeslocamento.selectMyChoice('no')" class="ds-choice-btn">
+            Não vou me deslocar
+          </button>
+        </div>
+
+        <!-- Formulário (Aparece somente quando escolhe "Vou me deslocar") -->
+        <div id="dsMyTravelFormBox" class="hidden p-3 rounded-xl bg-slate-50 border border-slate-300 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label for="dsMyDepartInput" class="block text-[10.5px] font-bold uppercase text-slate-700 mb-1">Data de Saída</label>
+              <input id="dsMyDepartInput" type="date" class="w-full h-9 px-2.5 rounded-lg border border-slate-300 bg-white font-bold text-slate-950" />
+            </div>
+            <div>
+              <label for="dsMyReturnInput" class="block text-[10.5px] font-bold uppercase text-slate-700 mb-1">Data de Retorno</label>
+              <input id="dsMyReturnInput" type="date" class="w-full h-9 px-2.5 rounded-lg border border-slate-300 bg-white font-bold text-slate-950" />
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="dsMyCityInput" class="block text-[10.5px] font-bold uppercase text-slate-700">Cidade / UF</label>
+                <button type="button" id="dsBtnRepeatLastCity" onclick="window.SIGABM_GerenteDeslocamento.repeatLastCity()" class="hidden text-[10px] font-bold text-[#DA291C] hover:underline cursor-pointer">Repetir último</button>
+              </div>
+              <input id="dsMyCityInput" type="text" placeholder="Ex: Feira de Santana" class="w-full h-9 px-2.5 rounded-lg border border-slate-300 bg-white font-bold text-slate-950" />
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="button" id="dsBtnConfirmTravel" onclick="window.SIGABM_GerenteDeslocamento.saveMyTravel()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#DA291C] hover:bg-[#B01E14] text-white font-bold text-xs uppercase tracking-wide shadow-xs cursor-pointer transition">
+              Confirmar Deslocamento
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumo da Turma (Quem já confirmou deslocamento) -->
+      <div class="bg-white border border-slate-300 rounded-xl p-3.5 shadow-xs space-y-2 text-xs">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+          <h3 class="text-xs font-bold uppercase text-slate-950">Relação de Deslocamentos Confirmados</h3>
+          <span id="dsCadetSummaryCount" class="text-[11px] font-bold text-slate-600 mono-num">0 militares</span>
+        </div>
+        <div id="dsCadetSummaryTableWrap" class="overflow-x-auto"></div>
+      </div>
+
     </section>
 
     <!-- ===================================================================== -->
@@ -12992,6 +13363,7 @@ Dica: Se você apenas lançou notas erradas em uma matéria oficial (como TFM 2)
       });
       if (isAlunoDia && window.SIGABM_AlunoDia) window.SIGABM_AlunoDia.ensureInit();
       if (isRancho && window.SIGABM_GerenteRancho) window.SIGABM_GerenteRancho.render();
+      if (isDesloc && window.SIGABM_GerenteDeslocamento) window.SIGABM_GerenteDeslocamento.render();
       if (typeof savePersistentSession === 'function') savePersistentSession();
     }
 
@@ -18468,6 +18840,9 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
           window.SIGABM_GerenteRancho.resetEditingCadetToCurrentUser();
           window.SIGABM_GerenteRancho.render();
         }
+        if (window.SIGABM_GerenteDeslocamento && typeof window.SIGABM_GerenteDeslocamento.render === 'function') {
+          window.SIGABM_GerenteDeslocamento.render();
+        }
         return true;
       } catch (e) {
         return false;
@@ -18553,6 +18928,7 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
       if (tabId === 'ranking') renderFullRanking();
       if (tabId === 'rancho') {
         if (window.SIGABM_GerenteRancho) window.SIGABM_GerenteRancho.render();
+      if (window.SIGABM_GerenteDeslocamento) window.SIGABM_GerenteDeslocamento.render();
       }
       if (tabId === 'servico') {
         renderServicoTab();
@@ -21102,6 +21478,749 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
         }
 
         return { openModal, closeModal, exportExcel, exportPdf, exportSimpleCsv, toggleCeHomolog, flagCeIssue, handleRowAction };
+      })();
+
+
+      // =========================================================================
+      // MÓDULO: PRETENSÃO DE DESLOCAMENTO (CADETE + GERENTE DE DESLOCAMENTO)
+      // =========================================================================
+      window.SIGABM_GerenteDeslocamento = (() => {
+        const OVERRIDE_KEY = 'sigabm_desloc_override_v1';
+        const ANCHOR_KEY = 'sigabm_desloc_anchor_v1';
+        const PERIODS_KEY = 'sigabm_desloc_periods_v1';
+        const LAST_CITY_KEY = 'sigabm_desloc_last_city_v1';
+        const DEFAULT_ANCHOR_MS = Date.parse('2026-11-23T07:00:00-03:00');
+        const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+        const REGISTRY = {
+          'VAZ': { num: '01', fullName: 'ARTHUR AUGUSTO BONFIM VAZ', mat: '92.163.557' },
+          'PATRÍCIA': { num: '02', fullName: 'PATRÍCIA ARAUJO DAS MERCÊS', mat: '92.163.558' },
+          'RIEPER': { num: '03', fullName: 'RYAN LAGO ARAÚJO RIEPER', mat: '92.163.571' },
+          'RUBEM': { num: '04', fullName: 'RUBEM PEREIRA ARAUJO', mat: '30.583.372' },
+          'BEATRIZ': { num: '05', fullName: 'ANA BEATRIZ SANTOS SAMPAIO', mat: '92.049.836' },
+          'JULIANA': { num: '06', fullName: 'JULIANA MATOS LOPES MOTA', mat: '92.163.595' },
+          'LINHARES': { num: '07', fullName: 'IGOR ALVES LINHARES', mat: '92.114.097' },
+          'ALBUQUERQUE': { num: '08', fullName: 'LUÍS HENRIQUE SANTIAGO MONTE ALBUQUERQUE', mat: '92.114.050' },
+          'FERNANDA': { num: '10', fullName: 'FERNANDA LEAL SOUZA', mat: '92.163.589' },
+          'JULIO CESAR': { num: '11', fullName: 'JÚLIO CESAR FERREIRA DOS SANTOS JUNIOR', mat: '92.163.563' },
+          'EMILY': { num: '12', fullName: 'EMILY JULIANE RODRIGUES ALVES DE MOURA', mat: '92.163.566' },
+          'RANIERY': { num: '13', fullName: 'YGOR RANIERY NASCIMENTO COSTA', mat: '92.052.157' },
+          'REGINALDO': { num: '14', fullName: 'REGINALDO OLIVEIRA CRUZ NETO', mat: '92.114.261' },
+          'FALCÃO': { num: '15', fullName: 'VINICIUS DOS SANTOS FALCÃO', mat: '92.129.056' },
+          'PORTO': { num: '16', fullName: 'RYAN PABLO BASTOS PORTO', mat: '92.163.577' },
+          'ADRIELE': { num: '17', fullName: 'ADRIELE MOTA DE OLIVEIRA SANTOS', mat: '92.163.550' },
+          'GABRIELA': { num: '18', fullName: 'GABRIELA SILVA LIMA', mat: '92.069.086' },
+          'ESDRAS': { num: '19', fullName: 'ESDRAS FERREIRA DE ALCANTARA', mat: '92.163.584' },
+          'FRANCLIN': { num: '20', fullName: 'FRANCLIN FAGUNDES DE OLIVEIRA', mat: '89.646.378-1' },
+          'SATURNINO': { num: '21', fullName: 'RAFAEL SATURNINO DOURADO', mat: '92.069.327' },
+          'GESSÉ': { num: '22', fullName: 'GESSÉ DE CRISTO ALMEIDA', mat: '92.069.130' },
+          'LOPES': { num: '23', fullName: 'ADAN CERQUEIRA LOPES', mat: '89.642.669-0' },
+          'CAIQUE': { num: '24', fullName: 'CAÍQUE CERQUEIRA SANTANA', mat: '92.051.807' },
+          'SILVA E SILVA': { num: '25', fullName: 'PABLO MIGUEL DA SILVA E SILVA', mat: '92.163.567' },
+          'EDUARDO': { num: '26', fullName: 'ARTHUR EDUARDO DOS SANTOS SOUZA', mat: '92.138.801' },
+          'GABRIEL': { num: '27', fullName: 'GABRIEL FIGUEIREDO GOES', mat: '92.163.593' },
+          'CRISTIANE': { num: '28', fullName: 'CRISTIANE FIGUEIREDO BARRETO PEREIRA', mat: '30.397.710-2' },
+          'BRENO': { num: '29', fullName: 'BRENO LOPES SOUZA', mat: '89.645.574-6' },
+          'LAVINIA': { num: '30', fullName: 'LAVÍNIA DA SILVA SOUZA', mat: '92.163.552' }
+        };
+
+        let selectedPeriodId = '';
+        let managerSubView = 'doc';
+        let modConfigOpen = false;
+        let myDraftChoice = '';
+        let mgrEditingCadet = '';
+        let mgrEditingChoice = 'yes';
+
+        function pad2(n) { return String(n).padStart(2, '0'); }
+        function fmtBrDate(iso) {
+          const p = String(iso || '').split('-');
+          return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : String(iso || '—');
+        }
+        function isoFromDate(d) {
+          return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+        }
+        function escHtml(s) {
+          return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+        function normKey(s) {
+          return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
+        }
+        function getReg(warName) {
+          return REGISTRY[warName] || { num: '--', fullName: warName || '', mat: '—' };
+        }
+        function formatNameBoldWar(fullName, warName) {
+          const fn = String(fullName || '').trim();
+          const wn = String(warName || '').trim();
+          const idx = normKey(fn).indexOf(normKey(wn));
+          if (wn && idx !== -1) {
+            return `${escHtml(fn.slice(0, idx))}<strong>${escHtml(fn.slice(idx, idx + wn.length))}</strong>${escHtml(fn.slice(idx + wn.length))}`;
+          }
+          return escHtml(fn);
+        }
+
+        function getAnchor() {
+          try {
+            const raw = localStorage.getItem(ANCHOR_KEY);
+            if (raw) {
+              const p = JSON.parse(raw);
+              if (p && p.cadet && p.anchorMs) return p;
+            }
+          } catch (e) {}
+          return { cadet: 'VAZ', anchorMs: DEFAULT_ANCHOR_MS };
+        }
+
+        function getOverride() {
+          try {
+            const raw = localStorage.getItem(OVERRIDE_KEY);
+            if (raw) return JSON.parse(raw);
+          } catch (e) {}
+          return null;
+        }
+
+        function getCurrentRotationIndex() {
+          const cadets = state.data.cadets || [];
+          if (!cadets.length) return { current: 'VAZ', next: 'PATRÍCIA', isOverride: false };
+          const anchor = getAnchor();
+          const baseIdx = Math.max(0, cadets.indexOf(anchor.cadet));
+          const weeksPassed = Math.max(0, Math.floor((Date.now() - anchor.anchorMs) / WEEK_MS));
+          const autoIdx = (baseIdx + weeksPassed) % cadets.length;
+          const nextIdx = (autoIdx + 1) % cadets.length;
+          const ov = getOverride();
+          const currentWeekKey = Math.floor((Date.now() - anchor.anchorMs) / WEEK_MS);
+          if (ov && ov.cadet && ov.weekKey === currentWeekKey) {
+            return { current: ov.cadet, next: cadets[nextIdx], isOverride: true };
+          }
+          return { current: cadets[autoIdx], next: cadets[nextIdx], isOverride: false };
+        }
+
+        function isCurrentUserManager() {
+          const u = state.currentUser || '';
+          if (isCurrentUserModerator()) return true;
+          const rot = getCurrentRotationIndex();
+          return normKey(u) === normKey(rot.current);
+        }
+
+        function getUpcomingWeekendDates() {
+          const now = new Date();
+          const day = now.getDay(); // 0=Dom..6=Sab
+          const diffToFri = (5 - day + 7) % 7;
+          const fri = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToFri);
+          const sun = new Date(fri.getFullYear(), fri.getMonth(), fri.getDate() + 2);
+          return { depart: isoFromDate(fri), ret: isoFromDate(sun) };
+        }
+
+        function loadPeriods() {
+          let list = [];
+          try {
+            const raw = localStorage.getItem(PERIODS_KEY);
+            if (raw) list = JSON.parse(raw);
+          } catch (e) {}
+          if (!Array.isArray(list) || list.length === 0) {
+            const wk = getUpcomingWeekendDates();
+            const rot = getCurrentRotationIndex();
+            list = [{
+              id: 'ds_' + wk.depart,
+              title: `Final de Semana (${fmtBrDate(wk.depart).slice(0,5)} a ${fmtBrDate(wk.ret).slice(0,5)})`,
+              defaultDepart: wk.depart,
+              defaultReturn: wk.ret,
+              cursoLine: '2º CFO 2025 - TURMA ESPADARTES',
+              manager: rot.current,
+              locked: false,
+              entries: {}
+            }];
+            savePeriods(list);
+          }
+          return list;
+        }
+
+        function savePeriods(list) {
+          try { localStorage.setItem(PERIODS_KEY, JSON.stringify(list)); } catch (e) {}
+        }
+
+        function getActivePeriod() {
+          const list = loadPeriods();
+          let found = list.find(p => p.id === selectedPeriodId);
+          if (!found) {
+            found = list[0];
+            selectedPeriodId = found.id;
+          }
+          return { list, period: found };
+        }
+
+        function getLastCity(cadet) {
+          try {
+            const m = JSON.parse(localStorage.getItem(LAST_CITY_KEY) || '{}');
+            return m[cadet] || '';
+          } catch (e) { return ''; }
+        }
+
+        function saveLastCity(cadet, city) {
+          try {
+            const m = JSON.parse(localStorage.getItem(LAST_CITY_KEY) || '{}');
+            m[cadet] = city;
+            localStorage.setItem(LAST_CITY_KEY, JSON.stringify(m));
+          } catch (e) {}
+        }
+
+        function getSortedTravelers(period) {
+          const cadets = state.data.cadets || [];
+          return cadets
+            .filter(c => period.entries && period.entries[c] && period.entries[c].status === 'yes')
+            .map(c => ({ cadet: c, reg: getReg(c), entry: period.entries[c] }))
+            .sort((a, b) => Number(a.reg.num) - Number(b.reg.num));
+        }
+
+        function buildOfficialTableHtml(period) {
+          const travelers = getSortedTravelers(period);
+          if (!travelers.length) {
+            return `<div style="border:1px solid #000;padding:18px;text-align:center;font-size:10px;color:#333;">Nenhum militar sinalizou deslocamento para este período até o momento.</div>`;
+          }
+          const rows = travelers.map(t => `
+            <tr>
+              <td style="font-weight:700;width:34px;">${t.reg.num}</td>
+              <td class="ds-name-col">${formatNameBoldWar(t.reg.fullName, t.cadet)}</td>
+              <td style="width:86px;white-space:nowrap;">${escHtml(t.reg.mat)}</td>
+              <td style="width:76px;white-space:nowrap;">${fmtBrDate(t.entry.depart)}</td>
+              <td style="width:76px;white-space:nowrap;">${fmtBrDate(t.entry.ret)}</td>
+              <td style="text-align:left;padding-left:6px;">${escHtml(t.entry.city)}</td>
+            </tr>
+          `).join('');
+          return `
+            <table class="ds-mivic-table">
+              <thead>
+                <tr>
+                  <th style="width:34px;">Nº</th>
+                  <th style="text-align:left;padding-left:7px;">NOME</th>
+                  <th style="width:86px;">MATRÍCULA</th>
+                  <th style="width:76px;">SAÍDA</th>
+                  <th style="width:76px;">RETORNO</th>
+                  <th style="text-align:left;padding-left:6px;">LOCAL</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          `;
+        }
+
+        function render() {
+          const { list, period } = getActivePeriod();
+          const rot = getCurrentRotationIndex();
+          const isMgr = isCurrentUserManager();
+          const isMod = isCurrentUserModerator();
+          const curUser = state.currentUser || '';
+          const cadets = state.data.cadets || [];
+
+          // Populate period selectors
+          const optsHtml = list.map(p => `<option value="${p.id}" ${p.id === period.id ? 'selected' : ''}>${escHtml(p.title)}</option>`).join('');
+          ['dsCadetPeriodSelect', 'dsPeriodSelect'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.innerHTML = optsHtml;
+          });
+
+          // Counts
+          let confirmedCount = 0;
+          let travelCount = 0;
+          cadets.forEach(c => {
+            const e = period.entries && period.entries[c];
+            if (e && (e.status === 'yes' || e.status === 'no')) {
+              confirmedCount++;
+              if (e.status === 'yes') travelCount++;
+            }
+          });
+          const pendingCount = cadets.length - confirmedCount;
+
+          // --- CADET VIEW ---
+          const lblGer = document.getElementById('dsCadetGerenteLbl');
+          if (lblGer) lblGer.textContent = rot.current;
+          document.getElementById('dsBtnShortcutToManager')?.classList.toggle('hidden', !isMgr);
+
+          const lockCls = period.locked
+            ? 'px-2 py-1 rounded text-[10px] font-bold uppercase bg-red-100 text-red-900 border border-red-300 shrink-0'
+            : 'px-2 py-1 rounded text-[10px] font-bold uppercase bg-emerald-100 text-emerald-900 border border-emerald-300 shrink-0';
+          ['dsCadetLockBadge', 'dsPeriodLockBadge'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) { el.textContent = period.locked ? 'Fechada' : 'Aberta'; el.className = lockCls; }
+          });
+
+          const progCadet = document.getElementById('dsCadetProgressPill');
+          if (progCadet) progCadet.textContent = `${confirmedCount}/${cadets.length} confirmados`;
+          const progMgr = document.getElementById('dsProgressPill');
+          if (progMgr) progMgr.textContent = `${confirmedCount}/${cadets.length}`;
+
+          const myReg = getReg(curUser);
+          const idBadge = document.getElementById('dsMyIdentityBadge');
+          if (idBadge) idBadge.textContent = `CAD BM ${curUser} | Nº ${myReg.num} | Mat. ${myReg.mat}`;
+
+          const myEntry = (period.entries && period.entries[curUser]) || null;
+          if (!myDraftChoice && myEntry) myDraftChoice = myEntry.status;
+          const activeChoice = myDraftChoice || (myEntry ? myEntry.status : '');
+
+          const stBadge = document.getElementById('dsMyStatusBadge');
+          if (stBadge) {
+            if (myEntry && myEntry.status === 'yes') {
+              stBadge.textContent = 'Vai se deslocar';
+              stBadge.className = 'px-2.5 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-100 text-emerald-900 border border-emerald-300';
+            } else if (myEntry && myEntry.status === 'no') {
+              stBadge.textContent = 'Não vai se deslocar';
+              stBadge.className = 'px-2.5 py-0.5 rounded text-[10px] font-bold uppercase bg-slate-200 text-slate-800 border border-slate-300';
+            } else {
+              stBadge.textContent = 'Pendente';
+              stBadge.className = 'px-2.5 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-100 text-amber-900 border border-amber-300';
+            }
+          }
+
+          const btnYes = document.getElementById('dsBtnChoiceYes');
+          const btnNo = document.getElementById('dsBtnChoiceNo');
+          if (btnYes) {
+            btnYes.disabled = !!period.locked;
+            btnYes.className = 'ds-choice-btn' + (activeChoice === 'yes' ? ' is-active-yes' : '');
+          }
+          if (btnNo) {
+            btnNo.disabled = !!period.locked;
+            btnNo.className = 'ds-choice-btn' + (activeChoice === 'no' ? ' is-active-no' : '');
+          }
+
+          const formBox = document.getElementById('dsMyTravelFormBox');
+          if (formBox) formBox.classList.toggle('hidden', activeChoice !== 'yes');
+          if (activeChoice === 'yes') {
+            const depEl = document.getElementById('dsMyDepartInput');
+            const retEl = document.getElementById('dsMyReturnInput');
+            const cityEl = document.getElementById('dsMyCityInput');
+            if (depEl && !depEl.value) depEl.value = (myEntry && myEntry.depart) || period.defaultDepart || '';
+            if (retEl && !retEl.value) retEl.value = (myEntry && myEntry.ret) || period.defaultReturn || '';
+            if (cityEl && !cityEl.value) cityEl.value = (myEntry && myEntry.city) || '';
+            const lastC = getLastCity(curUser);
+            const btnRep = document.getElementById('dsBtnRepeatLastCity');
+            if (btnRep) {
+              btnRep.classList.toggle('hidden', !lastC);
+              btnRep.textContent = lastC ? `Repetir: ${lastC}` : '';
+            }
+          }
+
+          const sumCount = document.getElementById('dsCadetSummaryCount');
+          if (sumCount) sumCount.textContent = `${travelCount} militares`;
+          const sumWrap = document.getElementById('dsCadetSummaryTableWrap');
+          if (sumWrap) sumWrap.innerHTML = buildOfficialTableHtml(period);
+
+          // --- MANAGER VIEW ---
+          document.getElementById('dsNonManagerGateBox')?.classList.toggle('hidden', isMgr);
+          document.getElementById('dsManagerFullWorkspace')?.classList.toggle('hidden', !isMgr);
+          const gateDesc = document.getElementById('dsNonManagerGateDesc');
+          if (gateDesc) gateDesc.textContent = `Gerente atual: CAD BM ${rot.current}.`;
+
+          const lblAtual = document.getElementById('lblGerenteDeslocAtual');
+          if (lblAtual) lblAtual.textContent = rot.current;
+          const lblNext = document.getElementById('lblGerenteDeslocNextLine');
+          if (lblNext) lblNext.textContent = `(Próximo na escala: ${rot.next})`;
+
+          document.getElementById('btnToggleDeslocModConfig')?.classList.toggle('hidden', !isMod);
+          document.getElementById('boxDesignarDesloc')?.classList.toggle('hidden', !(isMod && modConfigOpen));
+          document.getElementById('btnLimparOverrideDesloc')?.classList.toggle('hidden', !rot.isOverride);
+          const selGer = document.getElementById('selGerenteDesloc');
+          if (selGer && selGer.options.length !== cadets.length) {
+            selGer.innerHTML = cadets.map(c => `<option value="${c}">${getReg(c).num} - ${c}</option>`).join('');
+          }
+          if (selGer) selGer.value = rot.current;
+
+          document.getElementById('dsManagerPeriodControls')?.classList.toggle('hidden', !isMgr);
+          const btnLock = document.getElementById('dsBtnToggleLock');
+          if (btnLock) btnLock.textContent = period.locked ? 'Reabrir' : 'Travar';
+
+          // Official Sheet
+          const cbmbaImg = document.getElementById('headerCrestCbmba')?.src;
+          const abmImg = document.getElementById('headerCrestAbm')?.src;
+          if (cbmbaImg && cbmbaImg.startsWith('data:')) {
+            const el = document.getElementById('dsCrestCbmba');
+            if (el) el.src = cbmbaImg;
+          }
+          if (abmImg && abmImg.startsWith('data:')) {
+            const el = document.getElementById('dsCrestAbm');
+            if (el) el.src = abmImg;
+          }
+
+          const cursoEl = document.getElementById('dsDocCursoLine');
+          if (cursoEl) cursoEl.textContent = period.cursoLine || '2º CFO 2025 - TURMA ESPADARTES';
+          const bannerEl = document.getElementById('dsDocBannerLine');
+          if (bannerEl) bannerEl.textContent = `PRETENSÕES DE DESLOCAMENTO — ${String(period.title || '').toUpperCase()}`;
+          const tblWrap = document.getElementById('dsOfficialTableWrap');
+          if (tblWrap) tblWrap.innerHTML = buildOfficialTableHtml(period);
+          const travPill = document.getElementById('dsDocTravelersCountPill');
+          if (travPill) travPill.textContent = `${travelCount} militares em deslocamento`;
+
+          const mgrWar = period.manager || rot.current;
+          const mgrReg = getReg(mgrWar);
+          const sigEl = document.getElementById('dsDocFooterSig');
+          if (sigEl) {
+            sigEl.innerHTML = `
+              <div>____________________________________________________________</div>
+              <div style="margin-top:4px;"><strong>CAD BM</strong> ${formatNameBoldWar(mgrReg.fullName, mgrWar)}</div>
+              <div style="font-size:10px;">Gerente de Deslocamento — Mat. ${escHtml(mgrReg.mat)}</div>
+            `;
+          }
+
+          // Meta inputs
+          const mCurso = document.getElementById('dsMetaCursoInput');
+          if (mCurso && document.activeElement !== mCurso) mCurso.value = period.cursoLine || '2º CFO 2025 - TURMA ESPADARTES';
+          const mTitle = document.getElementById('dsMetaTitleInput');
+          if (mTitle && document.activeElement !== mTitle) mTitle.value = period.title || '';
+          const mResp = document.getElementById('dsMetaRespInput');
+          if (mResp && document.activeElement !== mResp) mResp.value = mgrWar;
+
+          // Conference counts
+          const cEl = document.getElementById('dsConfCount'); if (cEl) cEl.textContent = confirmedCount;
+          const tEl = document.getElementById('dsTravelCount'); if (tEl) tEl.textContent = travelCount;
+          const pEl = document.getElementById('dsPendCount'); if (pEl) pEl.textContent = pendingCount;
+          const bar = document.getElementById('dsProgressBarFill');
+          if (bar) bar.style.width = `${Math.round((confirmedCount / Math.max(1, cadets.length)) * 100)}%`;
+
+          renderConfRoster();
+        }
+
+        function renderConfRoster() {
+          const { period } = getActivePeriod();
+          const body = document.getElementById('dsConfRosterBody');
+          if (!body) return;
+          const filter = document.getElementById('dsConfStatusFilter')?.value || 'all';
+          const cadets = state.data.cadets || [];
+
+          const rows = cadets.filter(c => {
+            const e = period.entries && period.entries[c];
+            const st = e ? e.status : 'pending';
+            if (filter === 'all') return true;
+            return st === filter;
+          }).map(c => {
+            const reg = getReg(c);
+            const e = period.entries && period.entries[c];
+            let badge = '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">Pendente</span>';
+            let info = '<span class="text-slate-400">—</span>';
+            if (e && e.status === 'yes') {
+              badge = '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 font-bold text-[10px]">Viaja</span>';
+              info = `<span class="font-semibold text-slate-900">${fmtBrDate(e.depart)} a ${fmtBrDate(e.ret)} — ${escHtml(e.city)}</span>`;
+            } else if (e && e.status === 'no') {
+              badge = '<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-800 font-bold text-[10px]">Não vai</span>';
+              info = '<span class="text-slate-500">Permanece em Salvador/RMS</span>';
+            }
+            return `
+              <tr>
+                <td class="text-center font-bold mono-num">${reg.num}</td>
+                <td class="font-bold text-slate-950">${escHtml(c)}</td>
+                <td class="text-center">${badge}</td>
+                <td>${info}</td>
+                <td class="text-center">
+                  <button type="button" onclick="window.SIGABM_GerenteDeslocamento.openMgrEditModal('${c.replace(/'/g, "\\'")}')" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-900 font-bold text-[10px] cursor-pointer">Editar</button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+
+          body.innerHTML = rows || '<tr><td colspan="5" class="text-center py-4 text-slate-500">Nenhum militar neste filtro.</td></tr>';
+        }
+
+        function selectPeriod(id) {
+          selectedPeriodId = id;
+          myDraftChoice = '';
+          const depEl = document.getElementById('dsMyDepartInput'); if (depEl) depEl.value = '';
+          const retEl = document.getElementById('dsMyReturnInput'); if (retEl) retEl.value = '';
+          const cityEl = document.getElementById('dsMyCityInput'); if (cityEl) cityEl.value = '';
+          render();
+        }
+
+        function selectMyChoice(choice) {
+          const { list, period } = getActivePeriod();
+          if (period.locked) { showToast('Período fechado pelo Gerente.'); return; }
+          myDraftChoice = choice;
+          if (choice === 'no') {
+            const curUser = state.currentUser || '';
+            if (!curUser) return;
+            period.entries = period.entries || {};
+            period.entries[curUser] = { status: 'no', updatedAt: Date.now() };
+            savePeriods(list);
+            showToast('Confirmado: Não vai se deslocar.');
+          }
+          render();
+        }
+
+        function repeatLastCity() {
+          const lastC = getLastCity(state.currentUser || '');
+          const el = document.getElementById('dsMyCityInput');
+          if (el && lastC) el.value = lastC;
+        }
+
+        function saveMyTravel() {
+          const { list, period } = getActivePeriod();
+          if (period.locked) { showToast('Período fechado pelo Gerente.'); return; }
+          const curUser = state.currentUser || '';
+          const depart = document.getElementById('dsMyDepartInput')?.value || '';
+          const ret = document.getElementById('dsMyReturnInput')?.value || '';
+          const city = (document.getElementById('dsMyCityInput')?.value || '').trim();
+          if (!depart || !ret) { showToast('Informe as datas de saída e retorno.'); return; }
+          if (ret < depart) { showToast('A data de retorno não pode ser anterior à saída.'); return; }
+          if (!city) { showToast('Informe a cidade de destino.'); return; }
+
+          period.entries = period.entries || {};
+          period.entries[curUser] = { status: 'yes', depart, ret, city, updatedAt: Date.now() };
+          saveLastCity(curUser, city);
+          savePeriods(list);
+          showToast('Pretensão de deslocamento confirmada.');
+          render();
+        }
+
+        function setManagerSubView(v) {
+          managerSubView = v === 'conferencia' ? 'conferencia' : 'doc';
+          const isDoc = managerSubView === 'doc';
+          document.getElementById('dsMgrViewDoc')?.classList.toggle('hidden', !isDoc);
+          document.getElementById('dsMgrViewConf')?.classList.toggle('hidden', isDoc);
+          const bDoc = document.getElementById('dsBtnViewDoc');
+          const bConf = document.getElementById('dsBtnViewConf');
+          const actCls = 'py-2 px-3 rounded-lg font-bold uppercase tracking-wide text-[11px] bg-slate-900 text-white border-b-2 border-[#DA291C] cursor-pointer transition text-center';
+          const inactCls = 'py-2 px-3 rounded-lg font-bold uppercase tracking-wide text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 cursor-pointer transition text-center';
+          if (bDoc) bDoc.className = isDoc ? actCls : inactCls;
+          if (bConf) bConf.className = !isDoc ? actCls : inactCls;
+          if (!isDoc) renderConfRoster();
+        }
+
+        function toggleModConfig() {
+          if (!isCurrentUserModerator()) return;
+          modConfigOpen = !modConfigOpen;
+          render();
+        }
+
+        function saveOverrideThisWeek() {
+          if (!isCurrentUserModerator()) return;
+          const val = document.getElementById('selGerenteDesloc')?.value;
+          if (!val) return;
+          const anchor = getAnchor();
+          const weekKey = Math.floor((Date.now() - anchor.anchorMs) / WEEK_MS);
+          localStorage.setItem(OVERRIDE_KEY, JSON.stringify({ cadet: val, weekKey }));
+          modConfigOpen = false;
+          showToast(`Gerente desta semana alterado para ${val}.`);
+          render();
+        }
+
+        function recalibrateRotation() {
+          if (!isCurrentUserModerator()) return;
+          const val = document.getElementById('selGerenteDesloc')?.value;
+          if (!val) return;
+          localStorage.removeItem(OVERRIDE_KEY);
+          localStorage.setItem(ANCHOR_KEY, JSON.stringify({ cadet: val, anchorMs: Date.now() }));
+          modConfigOpen = false;
+          showToast(`Escala de rodízio recalibrada a partir de ${val}.`);
+          render();
+        }
+
+        function clearOverride() {
+          if (!isCurrentUserModerator()) return;
+          localStorage.removeItem(OVERRIDE_KEY);
+          modConfigOpen = false;
+          showToast('Rodízio automático restaurado.');
+          render();
+        }
+
+        function openNewPeriodModal() {
+          const wk = getUpcomingWeekendDates();
+          const tEl = document.getElementById('dsNewTitleInput');
+          const dEl = document.getElementById('dsNewDepartInput');
+          const rEl = document.getElementById('dsNewReturnInput');
+          if (tEl) tEl.value = `Final de Semana (${fmtBrDate(wk.depart).slice(0,5)} a ${fmtBrDate(wk.ret).slice(0,5)})`;
+          if (dEl) dEl.value = wk.depart;
+          if (rEl) rEl.value = wk.ret;
+          const m = document.getElementById('dsNewPeriodModal');
+          if (m) m.style.display = 'flex';
+        }
+
+        function closeNewPeriodModal() {
+          const m = document.getElementById('dsNewPeriodModal');
+          if (m) m.style.display = 'none';
+        }
+
+        function createNewPeriod() {
+          const title = (document.getElementById('dsNewTitleInput')?.value || '').trim();
+          const depart = document.getElementById('dsNewDepartInput')?.value || '';
+          const ret = document.getElementById('dsNewReturnInput')?.value || '';
+          if (!title || !depart || !ret) { showToast('Preencha todos os campos.'); return; }
+          if (ret < depart) { showToast('Data de retorno inválida.'); return; }
+          const list = loadPeriods();
+          const rot = getCurrentRotationIndex();
+          const newP = {
+            id: 'ds_' + Date.now(),
+            title,
+            defaultDepart: depart,
+            defaultReturn: ret,
+            cursoLine: '2º CFO 2025 - TURMA ESPADARTES',
+            manager: rot.current,
+            locked: false,
+            entries: {}
+          };
+          list.unshift(newP);
+          savePeriods(list);
+          selectedPeriodId = newP.id;
+          closeNewPeriodModal();
+          showToast('Novo período criado.');
+          render();
+        }
+
+        function toggleLockPeriod() {
+          const { list, period } = getActivePeriod();
+          period.locked = !period.locked;
+          savePeriods(list);
+          showToast(period.locked ? 'Período travado.' : 'Período reaberto.');
+          render();
+        }
+
+        function deleteCurrentPeriod() {
+          const { list, period } = getActivePeriod();
+          if (list.length <= 1) { showToast('Mantenha ao menos um período ativo.'); return; }
+          if (!confirm(`Excluir o período "${period.title}"?`)) return;
+          const nextList = list.filter(p => p.id !== period.id);
+          savePeriods(nextList);
+          selectedPeriodId = nextList[0].id;
+          showToast('Período excluído.');
+          render();
+        }
+
+        function updatePeriodMeta() {
+          const { list, period } = getActivePeriod();
+          period.cursoLine = document.getElementById('dsMetaCursoInput')?.value || period.cursoLine;
+          period.title = document.getElementById('dsMetaTitleInput')?.value || period.title;
+          period.manager = document.getElementById('dsMetaRespInput')?.value || period.manager;
+          savePeriods(list);
+          render();
+        }
+
+        function openMgrEditModal(cadet) {
+          const { period } = getActivePeriod();
+          mgrEditingCadet = cadet;
+          const e = (period.entries && period.entries[cadet]) || null;
+          mgrEditingChoice = (e && e.status === 'no') ? 'no' : 'yes';
+          const title = document.getElementById('dsMgrEditTitle');
+          if (title) title.textContent = `CAD BM ${cadet} (Nº ${getReg(cadet).num})`;
+          const dEl = document.getElementById('dsMgrDepartInput');
+          const rEl = document.getElementById('dsMgrReturnInput');
+          const cEl = document.getElementById('dsMgrCityInput');
+          if (dEl) dEl.value = (e && e.depart) || period.defaultDepart || '';
+          if (rEl) rEl.value = (e && e.ret) || period.defaultReturn || '';
+          if (cEl) cEl.value = (e && e.city) || getLastCity(cadet) || '';
+          setMgrEditChoice(mgrEditingChoice);
+          const m = document.getElementById('dsMgrEditModal');
+          if (m) m.style.display = 'flex';
+        }
+
+        function closeMgrEditModal() {
+          const m = document.getElementById('dsMgrEditModal');
+          if (m) m.style.display = 'none';
+        }
+
+        function setMgrEditChoice(choice) {
+          mgrEditingChoice = choice;
+          const bY = document.getElementById('dsMgrBtnYes');
+          const bN = document.getElementById('dsMgrBtnNo');
+          if (bY) bY.className = 'ds-choice-btn' + (choice === 'yes' ? ' is-active-yes' : '');
+          if (bN) bN.className = 'ds-choice-btn' + (choice === 'no' ? ' is-active-no' : '');
+          document.getElementById('dsMgrEditFields')?.classList.toggle('hidden', choice !== 'yes');
+        }
+
+        function saveMgrEdit() {
+          const { list, period } = getActivePeriod();
+          if (!mgrEditingCadet) return;
+          period.entries = period.entries || {};
+          if (mgrEditingChoice === 'no') {
+            period.entries[mgrEditingCadet] = { status: 'no', updatedAt: Date.now() };
+          } else {
+            const depart = document.getElementById('dsMgrDepartInput')?.value || '';
+            const ret = document.getElementById('dsMgrReturnInput')?.value || '';
+            const city = (document.getElementById('dsMgrCityInput')?.value || '').trim();
+            if (!depart || !ret || ret < depart || !city) {
+              showToast('Verifique datas e cidade.');
+              return;
+            }
+            period.entries[mgrEditingCadet] = { status: 'yes', depart, ret, city, updatedAt: Date.now() };
+            saveLastCity(mgrEditingCadet, city);
+          }
+          savePeriods(list);
+          closeMgrEditModal();
+          showToast(`Registro de ${mgrEditingCadet} atualizado.`);
+          render();
+        }
+
+        function copyPendingCadets() {
+          const { period } = getActivePeriod();
+          const cadets = state.data.cadets || [];
+          const pends = cadets.filter(c => !(period.entries && period.entries[c]));
+          if (!pends.length) { showToast('Todos os 29 militares já responderam.'); return; }
+          const txt = `*PENDENTES — PRETENSÃO DE DESLOCAMENTO (${period.title}):*\n` + pends.map(c => `${getReg(c).num} - ${c}`).join('\n');
+          navigator.clipboard?.writeText(txt);
+          showToast(`${pends.length} pendentes copiados.`);
+        }
+
+        function exportSelectedFormat() {
+          const fmt = document.getElementById('dsExportFormatSelect')?.value || 'pdf';
+          const { period } = getActivePeriod();
+          const sheet = document.getElementById('dsOfficialSheet');
+          if (!sheet) return;
+
+          if (fmt === 'whatsapp') {
+            const travelers = getSortedTravelers(period);
+            const lines = [`*PRETENSÃO DE DESLOCAMENTO — ${period.title.toUpperCase()}*`, ''];
+            travelers.forEach(t => {
+              lines.push(`${t.reg.num} - *${t.cadet}* | Mat.: ${t.reg.mat}`);
+              lines.push(`Saída: ${fmtBrDate(t.entry.depart)} | Retorno: ${fmtBrDate(t.entry.ret)} | Local: ${t.entry.city}`);
+              lines.push('');
+            });
+            navigator.clipboard?.writeText(lines.join('\n'));
+            showToast('Lista copiada para o WhatsApp.');
+            return;
+          }
+
+          if (fmt === 'png') {
+            if (typeof html2canvas !== 'function') { showToast('Biblioteca PNG indisponível.'); return; }
+            html2canvas(sheet, { scale: 2, backgroundColor: '#ffffff', useCORS: true }).then(canvas => {
+              const a = document.createElement('a');
+              a.href = canvas.toDataURL('image/png');
+              a.download = `Pretensoes_Deslocamento_${period.defaultDepart || 'ABM'}.png`;
+              a.click();
+              showToast('Imagem PNG baixada.');
+            });
+            return;
+          }
+
+          const docHtml = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Pretensões de Deslocamento</title><style>
+            @page { size: A4 portrait; margin: 14mm 12mm; }
+            body { margin:0; padding:0; background:#fff; color:#000; font-family:Verdana,Geneva,Tahoma,sans-serif; }
+            .rn-mivic-header { display:grid; grid-template-columns:82px 1fr 82px; align-items:center; gap:10px; padding:10px 12px; border:1.5px solid #000; }
+            .rn-crest-cbmba, .rn-crest-abm { width:72px; height:72px; object-fit:contain; display:block; margin:0 auto; }
+            .rn-mivic-header-lines { text-align:center; font-size:11px; font-weight:700; line-height:1.48; text-transform:uppercase; }
+            .rn-mivic-banner { margin:14px 0 8px; text-align:center; font-size:11px; font-weight:700; text-transform:uppercase; }
+            .ds-mivic-table { width:100%; border-collapse:collapse; font-size:9.5pt; }
+            .ds-mivic-table th, .ds-mivic-table td { border:1px solid #000; padding:6px 5px; text-align:center; }
+            .ds-mivic-table thead th { background:#f3f4f6; font-weight:700; border-bottom:1.5px solid #000; }
+            .ds-mivic-table td.ds-name-col { text-align:left; padding-left:7px; }
+          </style></head><body>${sheet.innerHTML}</body></html>`;
+
+          if (fmt === 'docx') {
+            const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Pretensoes_Deslocamento_${period.defaultDepart || 'ABM'}.doc`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Documento Word baixado.');
+            return;
+          }
+
+          const win = window.open('', '_blank');
+          if (!win) { showToast('Permita pop-ups para gerar o PDF.'); return; }
+          win.document.write(docHtml + '<script>window.onload=function(){setTimeout(function(){window.focus();window.print();},250);};<\/script>');
+          win.document.close();
+        }
+
+        return {
+          render, renderConfRoster, selectPeriod, selectMyChoice, repeatLastCity, saveMyTravel,
+          setManagerSubView, toggleModConfig, saveOverrideThisWeek, recalibrateRotation, clearOverride,
+          openNewPeriodModal, closeNewPeriodModal, createNewPeriod, toggleLockPeriod, deleteCurrentPeriod,
+          updatePeriodMeta, openMgrEditModal, closeMgrEditModal, setMgrEditChoice, saveMgrEdit,
+          copyPendingCadets, exportSelectedFormat
+        };
       })();
 
       // Restaura conta logada, modo, aba e sub-aba após todos os seletores e listeners carregarem
