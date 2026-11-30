@@ -16375,8 +16375,6 @@ ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
         const turma = (document.getElementById('rnNewWeekTurma')?.value || 'TURMA ESPADARTES').trim();
         const weeks = getWeeks();
         const newW = buildDefaultWeek(startIso, curso, turma, rot.activeCadet);
-        const del = getDeletedWeekIds();
-        if (del.has(newW.id)) { del.delete(newW.id); saveDeletedWeekIds(del); }
         if (weeks.some(x => x.id === newW.id)) {
           selectedWeekId = newW.id;
           closeNewWeekModal();
