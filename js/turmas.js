@@ -21,7 +21,7 @@ window.SIGABM_Turmas = (() => {
   function getDefaultRegistry() {
     const defaultCadets = (typeof INITIAL_DATA !== 'undefined' && Array.isArray(INITIAL_DATA.cadets))
       ? INITIAL_DATA.cadets.map((war, idx) => ({
-          num: String(idx < 8 ? idx + 1 : idx + 2).padStart(2, '0'),
+          num: DEFAULT_ESPADARTES_NUMS[normKey(war)] || String(idx + 1).padStart(2, '0'),
           warName: war,
           fullName: war,
           mat: '',
@@ -315,6 +315,9 @@ window.SIGABM_Turmas = (() => {
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="window.SIGABM_Turmas.syncNumbersFromRanking()" class="btn-tactile px-2.5 py-1.5 rounded-lg text-[11px] cursor-pointer">
+              Atualizar Numeracao (Ranking)
+            </button>
             <button type="button" onclick="window.SIGABM_Turmas.toggleTurmaStatus('${escHtml(t.id)}')" class="btn-tactile px-2.5 py-1.5 rounded-lg text-[11px] cursor-pointer">
               ${isFormada ? 'Reativar Rotina' : 'Marcar Formada'}
             </button>
@@ -324,8 +327,68 @@ window.SIGABM_Turmas = (() => {
     }).join('');
   }
 
+
+  const DEFAULT_ESPADARTES_NUMS = {"BEATRIZ": "01", "PORTO": "02", "LINHARES": "03", "FRANCLIN": "04", "RANIERY": "05", "BRENO": "06", "ALBUQUERQUE": "07", "FALCAO": "08", "PATRICIA": "09", "REGINALDO": "10", "CAIQUE": "11", "RIEPER": "12", "FERNANDA": "13", "VAZ": "14", "LAVINIA": "15", "GABRIEL": "16", "RUBEM": "17", "EDUARDO": "18", "SILVA E SILVA": "19", "LOPES": "20", "EMILY": "21", "GESSE": "22", "JULIANA": "23", "JULIO CESAR": "24", "GABRIELA": "25", "SATURNINO": "26", "ESDRAS": "27", "ADRIELE": "28", "CRISTIANE": "29"};
+
+  function getCadetNumber(warNameOrIdx) {
+    let war = '';
+    if (typeof warNameOrIdx === 'number' && typeof state !== 'undefined' && state.data && Array.isArray(state.data.cadets)) {
+      war = state.data.cadets[warNameOrIdx] || '';
+    } else {
+      war = String(warNameOrIdx || '');
+    }
+    const nk = normKey(war);
+    const reg = loadRegistry();
+    const active = reg.turmas.find(t => t.id === getActiveTurmaId()) || reg.turmas[0];
+    if (active && Array.isArray(active.cadetes)) {
+      const found = active.cadetes.find(c => normKey(c.warName) === nk);
+      if (found && found.num) return String(found.num).padStart(2, '0');
+    }
+    if (DEFAULT_ESPADARTES_NUMS[nk]) return DEFAULT_ESPADARTES_NUMS[nk];
+    return '00';
+  }
+
+  function syncNumbersFromRanking() {
+    if (!canManageTurmas()) return;
+    let rankedNames = [];
+    if (typeof calculateRanking === 'function') {
+      const res = calculateRanking();
+      if (Array.isArray(res) && res.length > 0) {
+        rankedNames = res.map(r => r.name || r.cadet).filter(Boolean);
+      }
+    }
+    if (rankedNames.length === 0) {
+      if (typeof showToast === 'function') showToast('Classificacao indisponivel no momento.');
+      return;
+    }
+    const reg = loadRegistry();
+    const t = reg.turmas.find(x => x.id === getActiveTurmaId()) || reg.turmas[0];
+    if (!t) return;
+    t.cadetes = t.cadetes || [];
+    rankedNames.forEach((war, idx) => {
+      const numStr = String(idx + 1).padStart(2, '0');
+      const nk = normKey(war);
+      let c = t.cadetes.find(x => normKey(x.warName) === nk);
+      if (c) {
+        c.num = numStr;
+      } else {
+        t.cadetes.push({ num: numStr, warName: war, fullName: war, mat: '', gender: 'M', photoUrl: '' });
+      }
+    });
+    t.updatedAt = Date.now();
+    saveRegistry(reg);
+    renderManagerPanel();
+    if (typeof window.SIGABM_GerenteRancho?.render === 'function') window.SIGABM_GerenteRancho.render();
+    if (typeof window.SIGABM_GerenteDeslocamento?.render === 'function') window.SIGABM_GerenteDeslocamento.render();
+    if (typeof renderServicoTab === 'function') renderServicoTab();
+    if (typeof syncSafeMergeAndPush === 'function') syncSafeMergeAndPush(['turmas']);
+    if (typeof showToast === 'function') showToast('Numeracao (01 a ' + String(rankedNames.length).padStart(2, '0') + ') atualizada em todos os modulos.');
+  }
+
   return {
     loadRegistry,
+    getCadetNumber,
+    syncNumbersFromRanking,
     getActiveTurma,
     getActiveTurmaId,
     setActiveTurmaId,

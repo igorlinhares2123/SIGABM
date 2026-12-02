@@ -59,8 +59,12 @@ function canCurrentUserEditSalaCadet(cadetName) {
   return state.currentUser === cadetName;
 }
 function getCadetRealNumber(cadetIdx) {
-  return cadetIdx < 8 ? cadetIdx + 1 : cadetIdx + 2;
-}
+    if (window.SIGABM_Turmas && typeof window.SIGABM_Turmas.getCadetNumber === 'function') {
+      const n = parseInt(window.SIGABM_Turmas.getCadetNumber(cadetIdx), 10);
+      if (n > 0) return n;
+    }
+    return cadetIdx + 1;
+  }
 
 function getXerifeEfetivoMap() {
   try {
