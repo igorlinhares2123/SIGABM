@@ -5134,7 +5134,16 @@
     }
 
     // Compute Standings for current state.yearScope ('1', '2', '3', or 'all' via Simple Arithmetic Mean of Active Years)
+        function enforceFalcaoGradeFix() {
+      const subs = (state && state.data && Array.isArray(state.data.subjects)) ? state.data.subjects : [];
+      const nat = subs.find(s => s && s.id === 19 && s.grades);
+      if (nat && Number(nat.grades['FALCÃO']) === 8.05) {
+        nat.grades['FALCÃO'] = 9.05;
+      }
+    }
+
     function computeStandings(includeSim = false, overrideYear = null) {
+      enforceFalcaoGradeFix();
       const yr = overrideYear || state.yearScope;
       if (yr !== 'all') {
         if (yr === '1' && !includeSim && state.historyStepIdx !== 'latest') {
@@ -9176,16 +9185,16 @@
     }
 
   </script>
-  <script src="js/lancamento_notas.js?v=1"></script>
-  <script src="js/taf.js?v=1"></script>
-  <script src="js/xerife_cdf.js?v=1"></script>
-  <script src="js/turmas.js?v=1"></script>
-  <script src="js/mapa_forca.js?v=1"></script>
-  <script src="js/rancho.js?v=1"></script>
-  <script src="js/deslocamento.js?v=1"></script>
-  <script src="js/auth_blindagem.js?v=1"></script>
-  <script src="js/sync.js?v=1"></script>
-  <script src="js/export_mivic.js?v=1"></script>
+  <script src="js/lancamento_notas.js?v=2"></script>
+  <script src="js/taf.js?v=2"></script>
+  <script src="js/xerife_cdf.js?v=2"></script>
+  <script src="js/turmas.js?v=2"></script>
+  <script src="js/mapa_forca.js?v=2"></script>
+  <script src="js/rancho.js?v=2"></script>
+  <script src="js/deslocamento.js?v=2"></script>
+  <script src="js/auth_blindagem.js?v=2"></script>
+  <script src="js/sync.js?v=2"></script>
+  <script src="js/export_mivic.js?v=2"></script>
   <script>
 
     function renderStatsTab() {
@@ -12202,7 +12211,7 @@
       restorePersistentSession();
     });
   </script>
-  <script src="js/relatorio_servico.js" defer></script>
-  <script src="js/relatorio_servico_extras.js?v=1" defer></script>
+  <script src="js/relatorio_servico.js?v=2" defer></script>
+  <script src="js/relatorio_servico_extras.js?v=2" defer></script>
 </body>
 </html>
