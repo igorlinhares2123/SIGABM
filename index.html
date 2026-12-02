@@ -9183,6 +9183,7 @@
   <script src="js/mapa_forca.js?v=1"></script>
   <script src="js/rancho.js?v=1"></script>
   <script src="js/deslocamento.js?v=1"></script>
+  <script src="js/auth_blindagem.js?v=1"></script>
   <script src="js/sync.js?v=1"></script>
   <script src="js/export_mivic.js?v=1"></script>
   <script>
@@ -10463,19 +10464,13 @@
         const errBox = document.getElementById('portalErrorMsg');
         const acc = state.adminAccounts[user];
 
-        const hasCustomPass = acc && acc.pass && acc.pass.toLowerCase() !== '193' && acc.pass.toLowerCase() !== 'espadartes';
-        const isValid = acc && (
-          pass.toLowerCase() === acc.pass.toLowerCase() ||
-          (!hasCustomPass && acc.altPass && pass.toLowerCase() === acc.altPass.toLowerCase())
-        );
-
-        if (!isValid) {
-          errBox.textContent = 'Senha incorreta.';
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          errBox.textContent = 'Sem conexão com a internet. Conecte-se para sincronizar notas e notificações.';
           errBox.classList.remove('hidden');
           return;
         }
-        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-          errBox.textContent = 'Sem conexão com a internet. Conecte-se para sincronizar notas e notificações.';
+        if (!user || !pass) {
+          errBox.textContent = 'Informe a senha individual.';
           errBox.classList.remove('hidden');
           return;
         }
@@ -10484,6 +10479,29 @@
         const prevBtnText = btnEnter ? btnEnter.textContent : 'Entrar no SIGABM';
         if (btnEnter) {
           btnEnter.disabled = true;
+          btnEnter.textContent = 'Autenticando...';
+        }
+        let authOk = false;
+        if (window.SIGABM_Auth) {
+          const sRes = await window.SIGABM_Auth.signInUserAccount(user, pass);
+          authOk = !!(sRes && sRes.ok);
+        } else {
+          const hasCustomPass = acc && acc.pass && acc.pass.toLowerCase() !== '193' && acc.pass.toLowerCase() !== 'espadartes';
+          authOk = !!(acc && (
+            pass.toLowerCase() === acc.pass.toLowerCase() ||
+            (!hasCustomPass && acc.altPass && pass.toLowerCase() === acc.altPass.toLowerCase())
+          ));
+        }
+        if (!authOk) {
+          if (btnEnter) {
+            btnEnter.disabled = false;
+            btnEnter.textContent = prevBtnText;
+          }
+          errBox.textContent = 'Senha incorreta.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        if (btnEnter) {
           btnEnter.textContent = 'Sincronizando com a nuvem...';
         }
         const syncedOk = await syncPullFromCloud(true);
@@ -11458,6 +11476,7 @@
         }
       });
       document.getElementById('btnLockAdminPin').addEventListener('click', () => {
+        if (window.SIGABM_Auth) window.SIGABM_Auth.signOut();
         clearPersistentSession();
         state.isAdminUnlocked = false;
         state.currentUser = null;
@@ -11474,6 +11493,9 @@
         }
         state.adminAccounts[state.currentUser].pass = newPin;
         delete state.adminAccounts[state.currentUser].altPass;
+        if (window.SIGABM_Auth) {
+          window.SIGABM_Auth.syncPasswordInAuth(state.currentUser, newPin).catch(() => {});
+        }
         saveAdminAccounts();
         syncPushToCloud(true);
         document.getElementById('adminNewPinInput').value = '';
