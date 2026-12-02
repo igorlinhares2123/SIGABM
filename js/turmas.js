@@ -47,12 +47,31 @@ window.SIGABM_Turmas = (() => {
     };
   }
 
+
+  function enforceOfficialEspadartesNums(reg) {
+    if (!reg || !Array.isArray(reg.turmas)) return reg;
+    const esp = reg.turmas.find(t => t && t.id === 'cfo_2025_espadartes');
+    if (esp && Array.isArray(esp.cadetes)) {
+      let changed = false;
+      esp.cadetes.forEach(c => {
+        const nk = normKey(c.warName);
+        if (DEFAULT_ESPADARTES_NUMS[nk] && c.num !== DEFAULT_ESPADARTES_NUMS[nk]) {
+          c.num = DEFAULT_ESPADARTES_NUMS[nk];
+          changed = true;
+        }
+      });
+      if (changed) esp.updatedAt = Date.now();
+    }
+    return reg;
+  }
+
   function loadRegistry() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.turmas) && parsed.turmas.length > 0) {
+          enforceOfficialEspadartesNums(parsed);
           return parsed;
         }
       }
@@ -148,6 +167,7 @@ window.SIGABM_Turmas = (() => {
       updatedAt: Math.max(Number(local.updatedAt || 0), Number(remoteReg.updatedAt || 0)),
       turmas: Object.values(byId)
     };
+    enforceOfficialEspadartesNums(merged);
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(merged)); } catch (e) {}
     renderManagerPanel();
     if (typeof updateNavigationVisibility === 'function') updateNavigationVisibility();
@@ -328,7 +348,7 @@ window.SIGABM_Turmas = (() => {
   }
 
 
-  const DEFAULT_ESPADARTES_NUMS = {"BEATRIZ": "01", "PORTO": "02", "LINHARES": "03", "FRANCLIN": "04", "RANIERY": "05", "FALCAO": "06", "BRENO": "07", "ALBUQUERQUE": "08", "PATRICIA": "09", "REGINALDO": "10", "CAIQUE": "11", "RIEPER": "12", "FERNANDA": "13", "VAZ": "14", "CRISTIANE": "15", "LAVINIA": "16", "GABRIEL": "17", "RUBEM": "18", "EDUARDO": "19", "SILVA E SILVA": "20", "LOPES": "21", "EMILY": "22", "GESSE": "23", "JULIANA": "24", "JULIO CESAR": "25", "GABRIELA": "26", "SATURNINO": "27", "ESDRAS": "28", "ADRIELE": "29"};
+  const DEFAULT_ESPADARTES_NUMS = {"BEATRIZ": "01", "PORTO": "02", "LINHARES": "03", "FRANCLIN": "04", "RANIERY": "05", "FALCAO": "06", "BRENO": "07", "ALBUQUERQUE": "08", "PATRICIA": "09", "REGINALDO": "10", "CAIQUE": "11", "RIEPER": "12", "FERNANDA": "13", "VAZ": "14", "LAVINIA": "15", "GABRIEL": "16", "RUBEM": "17", "EDUARDO": "18", "SILVA E SILVA": "19", "LOPES": "20", "EMILY": "21", "GESSE": "22", "JULIANA": "23", "JULIO CESAR": "24", "GABRIELA": "25", "SATURNINO": "26", "ESDRAS": "27", "ADRIELE": "28", "CRISTIANE": "29"};
 
   function getCadetNumber(warNameOrIdx) {
     let war = '';
