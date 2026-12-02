@@ -3,36 +3,35 @@
 // =========================================================================
 window.SIGABM_AlunoDia = (() => {
   const baseAlunos = [
-  { num: "14", rel_format: "*AL OF BM* ARTHUR AUGUSTO BONFIM *VAZ*, N° 14, Mat: 92163557", guerra: "VAZ", pel: "ESPADARTES" },
-  { num: "09", rel_format: "*AL OF BM* *PATRÍCIA* ARAUJO DAS MERCÊS, N° 09, Mat: 92163558", guerra: "PATRÍCIA", pel: "ESPADARTES" },
-  { num: "12", rel_format: "*AL OF BM* RYAN LAGO ARAÚJO *RIEPER*, N° 12, Mat: 92163571", guerra: "RIEPER", pel: "ESPADARTES" },
-  { num: "17", rel_format: "*AL OF BM* *RUBEM* PEREIRA ARAUJO, N° 17, Mat: 30583372", guerra: "RUBEM", pel: "ESPADARTES" },
   { num: "01", rel_format: "*AL OF BM* ANA *BEATRIZ* SANTOS SAMPAIO, N° 01, Mat: 92049836", guerra: "BEATRIZ", pel: "ESPADARTES" },
-  { num: "23", rel_format: "*AL OF BM* *JULIANA* MATOS LOPES MOTA, N° 23, Mat: 92163595", guerra: "JULIANA", pel: "ESPADARTES" },
-  { num: "03", rel_format: "*AL OF BM* IGOR ALVES *LINHARES*, N° 03, Mat: 92114097", guerra: "LINHARES", pel: "ESPADARTES" },
-  { num: "07", rel_format: "*AL OF BM* LUÍS HENRIQUE SANTIAGO MONTE *ALBUQUERQUE*, N° 07, Mat: 92114050", guerra: "ALBUQUERQUE", pel: "ESPADARTES" },
-  { num: "13", rel_format: "*AL OF BM* *FERNANDA* LEAL SOUZA, N° 13, Mat: 92163589", guerra: "FERNANDA", pel: "ESPADARTES" },
-  { num: "24", rel_format: "*AL OF BM* *JÚLIO CESAR* FERREIRA DOS SANTOS JUNIOR, N° 24, Mat: 92163563", guerra: "JÚLIO CESAR", pel: "ESPADARTES" },
-  { num: "21", rel_format: "*AL OF BM* *EMILY* JULIANE RODRIGUES ALVES DE MOURA, N° 21, Mat: 92163566", guerra: "EMILY", pel: "ESPADARTES" },
-  { num: "05", rel_format: "*AL OF BM* YGOR *RANIERY* NASCIMENTO COSTA, N° 05, Mat: 92052157", guerra: "RANIERY", pel: "ESPADARTES" },
-  { num: "10", rel_format: "*AL OF BM* *REGINALDO* OLIVEIRA CRUZ NETO, N° 10, Mat: 92114261", guerra: "REGINALDO", pel: "ESPADARTES" },
-  { num: "08", rel_format: "*AL OF BM* VINICIUS DOS SANTOS *FALCÃO*, N° 08, Mat: 92129056", guerra: "FALCÃO", pel: "ESPADARTES" },
   { num: "02", rel_format: "*AL OF BM* RYAN PABLO BASTOS *PORTO*, N° 02, Mat: 92163577", guerra: "PORTO", pel: "ESPADARTES" },
-  { num: "28", rel_format: "*AL OF BM* *ADRIELE* MOTA DE OLIVEIRA SANTOS, N° 28, Mat: 92163550", guerra: "ADRIELE", pel: "ESPADARTES" },
-  { num: "25", rel_format: "*AL OF BM* *GABRIELA* SILVA LIMA, N° 25, Mat: 92069086", guerra: "GABRIELA", pel: "ESPADARTES" },
-  { num: "27", rel_format: "*AL OF BM* *ESDRAS* FERREIRA DE ALCANTARA, N° 27, Mat: 92163584", guerra: "ESDRAS", pel: "ESPADARTES" },
+  { num: "03", rel_format: "*AL OF BM* IGOR ALVES *LINHARES*, N° 03, Mat: 92114097", guerra: "LINHARES", pel: "ESPADARTES" },
   { num: "04", rel_format: "*AL OF BM* *FRANCLIN* FAGUNDES DE OLIVEIRA, N° 04, Mat: 896463781", guerra: "FRANCLIN", pel: "ESPADARTES" },
-  { num: "26", rel_format: "*AL OF BM* RAFAEL *SATURNINO* DOURADO, N° 26, Mat: 92069327", guerra: "SATURNINO", pel: "ESPADARTES" },
-  { num: "22", rel_format: "*AL OF BM* *GESSÉ* DE CRISTO ALMEIDA, N° 22, Mat: 92069130", guerra: "GESSÉ", pel: "ESPADARTES" },
-  { num: "20", rel_format: "*AL OF BM* ADAN CERQUEIRA *LOPES*, N° 20, Mat: 896426690", guerra: "LOPES", pel: "ESPADARTES" },
-  { num: "11", rel_format: "*AL OF BM* *CAÍQUE* CERQUEIRA SANTANA, N° 11, Mat: 92051807", guerra: "CAÍQUE", pel: "ESPADARTES" },
-  { num: "19", rel_format: "*AL OF BM* PABLO MIGUEL DA *SILVA E SILVA*, N° 19, Mat: 92163567", guerra: "SILVA E SILVA", pel: "ESPADARTES" },
-  { num: "18", rel_format: "*AL OF BM* ARTHUR *EDUARDO* DOS SANTOS SOUZA, N° 18, Mat: 92138801", guerra: "EDUARDO", pel: "ESPADARTES" },
-  { num: "16", rel_format: "*AL OF BM* *GABRIEL* FIGUEIREDO GOES, N° 16, Mat: 92163593", guerra: "GABRIEL", pel: "ESPADARTES" },
-  { num: "29", rel_format: "*AL OF BM* *CRISTIANE* FIGUEIREDO BARRETO PEREIRA, N° 29, Mat: 303977102", guerra: "CRISTIANE", pel: "ESPADARTES" },
+  { num: "05", rel_format: "*AL OF BM* YGOR *RANIERY* NASCIMENTO COSTA, N° 05, Mat: 92052157", guerra: "RANIERY", pel: "ESPADARTES" },
   { num: "06", rel_format: "*AL OF BM* *BRENO* LOPES SOUZA, N° 06, Mat: 896455746", guerra: "BRENO", pel: "ESPADARTES" },
+  { num: "07", rel_format: "*AL OF BM* LUÍS HENRIQUE SANTIAGO MONTE *ALBUQUERQUE*, N° 07, Mat: 92114050", guerra: "ALBUQUERQUE", pel: "ESPADARTES" },
+  { num: "08", rel_format: "*AL OF BM* VINICIUS DOS SANTOS *FALCÃO*, N° 08, Mat: 92129056", guerra: "FALCÃO", pel: "ESPADARTES" },
+  { num: "09", rel_format: "*AL OF BM* *PATRÍCIA* ARAUJO DAS MERCÊS, N° 09, Mat: 92163558", guerra: "PATRÍCIA", pel: "ESPADARTES" },
+  { num: "10", rel_format: "*AL OF BM* *REGINALDO* OLIVEIRA CRUZ NETO, N° 10, Mat: 92114261", guerra: "REGINALDO", pel: "ESPADARTES" },
+  { num: "11", rel_format: "*AL OF BM* *CAÍQUE* CERQUEIRA SANTANA, N° 11, Mat: 92051807", guerra: "CAÍQUE", pel: "ESPADARTES" },
+  { num: "12", rel_format: "*AL OF BM* RYAN LAGO ARAÚJO *RIEPER*, N° 12, Mat: 92163571", guerra: "RIEPER", pel: "ESPADARTES" },
+  { num: "13", rel_format: "*AL OF BM* *FERNANDA* LEAL SOUZA, N° 13, Mat: 92163589", guerra: "FERNANDA", pel: "ESPADARTES" },
+  { num: "14", rel_format: "*AL OF BM* ARTHUR AUGUSTO BONFIM *VAZ*, N° 14, Mat: 92163557", guerra: "VAZ", pel: "ESPADARTES" },
   { num: "15", rel_format: "*AL OF BM* *LAVÍNIA* DA SILVA SOUZA, N° 15, Mat: 92163552", guerra: "LAVÍNIA", pel: "ESPADARTES" },
-  
+  { num: "16", rel_format: "*AL OF BM* *GABRIEL* FIGUEIREDO GOES, N° 16, Mat: 92163593", guerra: "GABRIEL", pel: "ESPADARTES" },
+  { num: "17", rel_format: "*AL OF BM* *RUBEM* PEREIRA ARAUJO, N° 17, Mat: 30583372", guerra: "RUBEM", pel: "ESPADARTES" },
+  { num: "18", rel_format: "*AL OF BM* ARTHUR *EDUARDO* DOS SANTOS SOUZA, N° 18, Mat: 92138801", guerra: "EDUARDO", pel: "ESPADARTES" },
+  { num: "19", rel_format: "*AL OF BM* PABLO MIGUEL DA *SILVA E SILVA*, N° 19, Mat: 92163567", guerra: "SILVA E SILVA", pel: "ESPADARTES" },
+  { num: "20", rel_format: "*AL OF BM* ADAN CERQUEIRA *LOPES*, N° 20, Mat: 896426690", guerra: "LOPES", pel: "ESPADARTES" },
+  { num: "21", rel_format: "*AL OF BM* *EMILY* JULIANE RODRIGUES ALVES DE MOURA, N° 21, Mat: 92163566", guerra: "EMILY", pel: "ESPADARTES" },
+  { num: "22", rel_format: "*AL OF BM* *GESSÉ* DE CRISTO ALMEIDA, N° 22, Mat: 92069130", guerra: "GESSÉ", pel: "ESPADARTES" },
+  { num: "23", rel_format: "*AL OF BM* *JULIANA* MATOS LOPES MOTA, N° 23, Mat: 92163595", guerra: "JULIANA", pel: "ESPADARTES" },
+  { num: "24", rel_format: "*AL OF BM* *JÚLIO CESAR* FERREIRA DOS SANTOS JUNIOR, N° 24, Mat: 92163563", guerra: "JÚLIO CESAR", pel: "ESPADARTES" },
+  { num: "25", rel_format: "*AL OF BM* *GABRIELA* SILVA LIMA, N° 25, Mat: 92069086", guerra: "GABRIELA", pel: "ESPADARTES" },
+  { num: "26", rel_format: "*AL OF BM* RAFAEL *SATURNINO* DOURADO, N° 26, Mat: 92069327", guerra: "SATURNINO", pel: "ESPADARTES" },
+  { num: "27", rel_format: "*AL OF BM* *ESDRAS* FERREIRA DE ALCANTARA, N° 27, Mat: 92163584", guerra: "ESDRAS", pel: "ESPADARTES" },
+  { num: "28", rel_format: "*AL OF BM* *ADRIELE* MOTA DE OLIVEIRA SANTOS, N° 28, Mat: 92163550", guerra: "ADRIELE", pel: "ESPADARTES" },
+  { num: "29", rel_format: "*AL OF BM* *CRISTIANE* FIGUEIREDO BARRETO PEREIRA, N° 29, Mat: 303977102", guerra: "CRISTIANE", pel: "ESPADARTES" },
   { num: "31", rel_format: "*AL OF BM* LUCAS NASCIMENTO DE *VASCONCELOS* ARAÚJO, N° 31, Mat: 291-7", guerra: "VASCONCELOS", pel: "BRAVO" },
   { num: "32", rel_format: "*AL OF BM* YAN *GOES* ARAUJO DA SILVA, N° 32, Mat: 92.114.091", guerra: "GOES", pel: "BRAVO" },
   { num: "33", rel_format: "*AL OF BM* *THAUANNE* DA ROCHA CINTRA, N° 33, Mat: 249-6", guerra: "THAUANNE", pel: "BRAVO" },
@@ -52,7 +51,6 @@ window.SIGABM_AlunoDia = (() => {
   { num: "47", rel_format: "*AL OF BM* RAFAEL OLIVEIRA *DO CARMO*, N° 47, Mat: 92.114.117", guerra: "DO CARMO", pel: "BRAVO" },
   { num: "48", rel_format: "*AL OF BM* *MIRELA* GOIS BATISTA ALVES, N° 48, Mat: 92.050.930", guerra: "MIRELA", pel: "BRAVO" },
   { num: "49", rel_format: "*AL OF BM* CARLOS DE *SOUZA SANTOS*, N° 49, Mat: 89.646.616-1", guerra: "SOUZA SANTOS", pel: "CHARLIE" },
-  
   { num: "50", rel_format: "*AL OF BM* ALFREDO LEONARDO MOREIRA SILVA *DE JESUS*, N° 50, Mat: 89.641.607-7", guerra: "DE JESUS", pel: "CHARLIE" },
   { num: "51", rel_format: "*AL OF BM* RAMON *GONÇALVES* RIBEIRO SANTOS, N° 51, Mat: 89.643.269-1", guerra: "GONÇALVES", pel: "CHARLIE" },
   { num: "52", rel_format: "*AL OF BM* *ADENILSON* SANTANA DOS SANTOS JUNIOR, N° 52, Mat: 92.049.385", guerra: "ADENILSON", pel: "CHARLIE" },
@@ -191,7 +189,7 @@ window.SIGABM_AlunoDia = (() => {
   }
 
   function updateSignature() {
-    const alDiaNum = document.getElementById('mfSelAlDia')?.value || '07';
+    const alDiaNum = document.getElementById('mfSelAlDia')?.value || '03';
     const cad = baseAlunos.find(a => a.num === alDiaNum);
     const sig = extractSignature(cad);
     const nEl = document.getElementById('mfExportSigNome');

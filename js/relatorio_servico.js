@@ -83,35 +83,35 @@ function fmtSel(n) {
 }
 
 const people = [
- ["14","ARTHUR AUGUSTO BONFIM VAZ","92.163.557","Espadarte","M","VAZ"],
- ["09","PATRÍCIA ARAUJO DAS MERCÊS","92.163.558","Espadarte","F","PATRICIA"],
- ["12","RYAN LAGO ARAUJO RIEPER","92.163.571","Espadarte","M","RIEPER"],
- ["17","RUBEM PEREIRA ARAUJO","30.583.372","Espadarte","M","RUBEM"],
  ["01","ANA BEATRIZ SANTOS SAMPAIO","92.049.836","Espadarte","F","BEATRIZ"],
- ["23","JULIANA MATOS LOPES MOTA","92.163.595","Espadarte","F","JULIANA"],
- ["03","IGOR ALVES LINHARES","92.114.097","Espadarte","M","LINHARES"],
- ["07","LUÍS HENRIQUE SANTIAGO MONTE ALBUQUERQUE","92.114.050","Espadarte","M","ALBUQUERQUE"],
- ["13","FERNANDA LEAL SOUZA","92.163.589","Espadarte","F","FERNANDA"],
- ["24","JULIO CESAR FERREIRA DOS SANTOS JUNIOR","92.163.563","Espadarte","M","JÚLIO CESAR"],
- ["21","EMILY JULIANE RODRIGUES ALVES DE MOURA","92.163.566","Espadarte","F","EMILY"],
- ["05","YGOR RANIERY NASCIMENTO COSTA","92.052.157","Espadarte","M","RANIERY"],
- ["10","REGINALDO OLIVEIRA CRUZ NETO","92.114.261","Espadarte","M","REGINALDO"],
- ["08","VINICIUS DOS SANTOS FALCÃO","92.129.056","Espadarte","M","FALCÃO"],
  ["02","RYAN PABLO BASTOS PORTO","92.163.577","Espadarte","M","PORTO"],
- ["28","ADRIELE MOTA DE OLIVEIRA SANTOS","92.163.550","Espadarte","F","ADRIELE"],
- ["25","GABRIELA SILVA LIMA","92.069.086","Espadarte","F","GABRIELA"],
- ["27","ESDRAS FERREIRA DE ALCÂNTARA","92.163.584","Espadarte","M","ESDRAS"],
+ ["03","IGOR ALVES LINHARES","92.114.097","Espadarte","M","LINHARES"],
  ["04","FRANCLIN FAGUNDES DE OLIVEIRA","89.646.378-1","Espadarte","M","FRANCLIN"],
- ["26","RAFAEL SATURNINO DOURADO","92.069.327","Espadarte","M","SATURNINO"],
- ["22","GESSÉ DE CRISTO ALMEIDA","92.069.130","Espadarte","M","GESSÉ"],
- ["20","ADAN CERQUEIRA LOPES","89.642.669-0","Espadarte","M","LOPES"],
- ["11","CAÍQUE CERQUEIRA SANTANA","92.051.807","Espadarte","M","CAÍQUE"],
- ["19","PABLO MIGUEL DA SILVA E SILVA","92.163.567","Espadarte","M","SILVA E SILVA"],
- ["18","ARTHUR EDUARDO DOS SANTOS SOUZA","92.138.801","Espadarte","M","EDUARDO"],
- ["16","GABRIEL FIGUEIREDO GOES","92.163.593","Espadarte","M","GABRIEL"],
- ["29","CRISTIANE FIGUEIREDO BARRETO PEREIRA","303977102","Espadarte","F","CRISTIANE"],
+ ["05","YGOR RANIERY NASCIMENTO COSTA","92.052.157","Espadarte","M","RANIERY"],
  ["06","BRENO LOPES SOUZA","89.645.574-6","Espadarte","M","BRENO"],
+ ["07","LUÍS HENRIQUE SANTIAGO MONTE ALBUQUERQUE","92.114.050","Espadarte","M","ALBUQUERQUE"],
+ ["08","VINICIUS DOS SANTOS FALCÃO","92.129.056","Espadarte","M","FALCÃO"],
+ ["09","PATRÍCIA ARAUJO DAS MERCÊS","92.163.558","Espadarte","F","PATRICIA"],
+ ["10","REGINALDO OLIVEIRA CRUZ NETO","92.114.261","Espadarte","M","REGINALDO"],
+ ["11","CAÍQUE CERQUEIRA SANTANA","92.051.807","Espadarte","M","CAÍQUE"],
+ ["12","RYAN LAGO ARAUJO RIEPER","92.163.571","Espadarte","M","RIEPER"],
+ ["13","FERNANDA LEAL SOUZA","92.163.589","Espadarte","F","FERNANDA"],
+ ["14","ARTHUR AUGUSTO BONFIM VAZ","92.163.557","Espadarte","M","VAZ"],
  ["15","LAVÍNIA DA SILVA SOUZA","92.163.552","Espadarte","F","LAVÍNIA"],
+ ["16","GABRIEL FIGUEIREDO GOES","92.163.593","Espadarte","M","GABRIEL"],
+ ["17","RUBEM PEREIRA ARAUJO","30.583.372","Espadarte","M","RUBEM"],
+ ["18","ARTHUR EDUARDO DOS SANTOS SOUZA","92.138.801","Espadarte","M","EDUARDO"],
+ ["19","PABLO MIGUEL DA SILVA E SILVA","92.163.567","Espadarte","M","SILVA E SILVA"],
+ ["20","ADAN CERQUEIRA LOPES","89.642.669-0","Espadarte","M","LOPES"],
+ ["21","EMILY JULIANE RODRIGUES ALVES DE MOURA","92.163.566","Espadarte","F","EMILY"],
+ ["22","GESSÉ DE CRISTO ALMEIDA","92.069.130","Espadarte","M","GESSÉ"],
+ ["23","JULIANA MATOS LOPES MOTA","92.163.595","Espadarte","F","JULIANA"],
+ ["24","JULIO CESAR FERREIRA DOS SANTOS JUNIOR","92.163.563","Espadarte","M","JÚLIO CESAR"],
+ ["25","GABRIELA SILVA LIMA","92.069.086","Espadarte","F","GABRIELA"],
+ ["26","RAFAEL SATURNINO DOURADO","92.069.327","Espadarte","M","SATURNINO"],
+ ["27","ESDRAS FERREIRA DE ALCÂNTARA","92.163.584","Espadarte","M","ESDRAS"],
+ ["28","ADRIELE MOTA DE OLIVEIRA SANTOS","92.163.550","Espadarte","F","ADRIELE"],
+ ["29","CRISTIANE FIGUEIREDO BARRETO PEREIRA","303977102","Espadarte","F","CRISTIANE"],
  ["31","LUCAS NASCIMENTO DE VASCONCELOS ARAÚJO","291-7 (CBMAL)","Guardião","M","VASCONCELOS"],
  ["32","YAN GOES ARAUJO DA SILVA","92.114.091","Guardião","M","GOES"],
  ["33","THAUANNE DA ROCHA CINTRA","249-6 (CBMAL)","Guardião","F","THAUANNE"],
@@ -945,7 +945,8 @@ function fillCadetSelect(id) {
 }
 fillCadetSelect("student");
 fillCadetSelect("nextStudent");
-$("student").value = "6";
+const defaultLinharesIdx = people.findIndex(p => p[5] === "LINHARES");
+$("student").value = defaultLinharesIdx !== -1 ? String(defaultLinharesIdx) : "0";
 
 let previousStudentIdx = null;
 let isRestoringState = false;
@@ -1263,7 +1264,8 @@ function getOrderedDutyList() {
  result.sort((a, b) => {
   const rA = roleRank[a.role] || 4;
   const rB = roleRank[b.role] || 4;
-  return rA - rB;
+  if (rA !== rB) return rA - rB;
+  return (parseInt(a.p[0], 10) || 999) - (parseInt(b.p[0], 10) || 999);
  });
  return result;
 }
