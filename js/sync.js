@@ -15,7 +15,13 @@ function startFirebaseRealtimeListener() {
   if (typeof EventSource === 'undefined') return;
   if (firebaseEventSource && firebaseEventSource.readyState !== 2) return;
   try {
-    const es = new EventSource(`${FIREBASE_RTDB_BASE}.json`);
+    const initEventSource = async () => {
+      if (firebaseEventSource && firebaseEventSource.readyState !== 2) return;
+      const streamUrl = window.SIGABM_Auth
+        ? await window.SIGABM_Auth.appendAuthQuery(`${FIREBASE_RTDB_BASE}.json`)
+        : `${FIREBASE_RTDB_BASE}.json`;
+      if (streamUrl.endsWith('.json')) return; // wait until authenticated session
+      const es = new EventSource(streamUrl);
     const handleStreamEvent = (ev) => {
       if (isCloudPushInFlight || (Date.now() - lastLocalPushMs < 1500)) return;
       try {
@@ -46,6 +52,7 @@ function startFirebaseRealtimeListener() {
       }, 4000);
     };
     firebaseEventSource = es;
+    }; initEventSource();
   } catch (e) {}
 }
 
@@ -58,7 +65,8 @@ async function syncSafeMergeAndPush(targetModules = null) {
       // Surgical fast GET only for the target module (~80ms) to guarantee zero concurrent overwrites
       if (mods.length === 1 && mods[0] === 'deslocamento' && window.SIGABM_GerenteDeslocamento) {
         try {
-          const r = await fetch(`${FIREBASE_RTDB_BASE}/deslocamentoPeriods.json`, { cache: 'no-store' });
+          const dUrl = window.SIGABM_Auth ? await window.SIGABM_Auth.appendAuthQuery(`${FIREBASE_RTDB_BASE}/deslocamentoPeriods.json`) : `${FIREBASE_RTDB_BASE}/deslocamentoPeriods.json`;
+          const r = await fetch(dUrl, { cache: 'no-store' });
           if (r.ok) {
             const remotePeriods = await r.json();
             if (Array.isArray(remotePeriods)) window.SIGABM_GerenteDeslocamento.mergePeriodsFromCloud(remotePeriods);
@@ -66,7 +74,8 @@ async function syncSafeMergeAndPush(targetModules = null) {
         } catch (e) {}
       } else if (mods.length === 1 && mods[0] === 'rancho' && window.SIGABM_GerenteRancho) {
         try {
-          const r = await fetch(`${FIREBASE_RTDB_BASE}/ranchoWeeks.json`, { cache: 'no-store' });
+          const rUrl = window.SIGABM_Auth ? await window.SIGABM_Auth.appendAuthQuery(`${FIREBASE_RTDB_BASE}/ranchoWeeks.json`) : `${FIREBASE_RTDB_BASE}/ranchoWeeks.json`;
+          const r = await fetch(rUrl, { cache: 'no-store' });
           if (r.ok) {
             const remoteWeeks = await r.json();
             if (Array.isArray(remoteWeeks)) window.SIGABM_GerenteRancho.mergeWeeksFromCloud(remoteWeeks);
@@ -88,7 +97,9 @@ async function syncPullFromCloud(silent = false, bypassFlightGuard = false) {
     if (!silent) showToast('Sincronizando com a nuvem...');
     let json = null;
     try {
-      const fbRes = await fetch(`${FIREBASE_RTDB_BASE}.json?t=${Date.now()}`, { cache: 'no-store' });
+      const pBase = window.SIGABM_Auth ? await window.SIGABM_Auth.appendAuthQuery(`${FIREBASE_RTDB_BASE}.json`) : `${FIREBASE_RTDB_BASE}.json`;
+      const pSep = pBase.includes('?') ? '&' : '?';
+      const fbRes = await fetch(`${pBase}${pSep}t=${Date.now()}`, { cache: 'no-store' });
       if (fbRes.ok) json = await fbRes.json();
     } catch (e) {}
 
@@ -516,7 +527,8 @@ async function syncPushToCloud(silent = false, allowSystemCleanup = false, targe
     }
 
     lastLocalPushMs = Date.now();
-    const fbRes = await fetch(`${FIREBASE_RTDB_BASE}.json`, {
+    const patchUrl = window.SIGABM_Auth ? await window.SIGABM_Auth.appendAuthQuery(`${FIREBASE_RTDB_BASE}.json`) : `${FIREBASE_RTDB_BASE}.json`;
+    const fbRes = await fetch(patchUrl, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json;charset=utf-8' },
       body: JSON.stringify(fbPatchPayload)
