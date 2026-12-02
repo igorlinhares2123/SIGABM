@@ -198,6 +198,9 @@ function applyCloudJsonToLocal(json, silent = true) {
         }
         window.SIGABM_GerenteRancho.updateRanchoSidebarBadge();
       }
+      if (window.SIGABM_Turmas && json.turmasRegistry) {
+        window.SIGABM_Turmas.mergeFromCloud(json.turmasRegistry);
+      }
       if (window.SIGABM_GerenteDeslocamento) {
         if (json.deslocamentoAnchor && typeof json.deslocamentoAnchor === 'object') {
           window.SIGABM_GerenteDeslocamento.saveAnchorLocal(json.deslocamentoAnchor);
@@ -456,6 +459,7 @@ async function syncPushToCloud(silent = false, allowSystemCleanup = false, targe
       xerifeSaidas: getXerifeSaidasMap(),
       ...(window.SIGABM_GerenteRancho ? window.SIGABM_GerenteRancho.getCloudPayloadData() : {}),
       ...(window.SIGABM_GerenteDeslocamento ? window.SIGABM_GerenteDeslocamento.getCloudPayloadData() : {}),
+      ...(window.SIGABM_Turmas ? window.SIGABM_Turmas.getCloudPayloadData() : {}),
       // mapaForca mantido isolado localmente por conta
       cdfLogs: getCdfLogs().slice(0, 60),
       deletedCdfIds: Array.from(getDeletedCdfIds()),
@@ -493,6 +497,13 @@ async function syncPushToCloud(silent = false, allowSystemCleanup = false, targe
     if (requestedMods.length === 1 && requestedMods[0] === 'deslocamento') {
       fbPatchPayload = {
         ...(window.SIGABM_GerenteDeslocamento ? window.SIGABM_GerenteDeslocamento.getCloudPayloadData() : {}),
+        updatedBy: envelope.updatedBy,
+        updatedAt: envelope.updatedAt
+      };
+    } else if (requestedMods.length === 1 && requestedMods[0] === 'turmas') {
+      fbPatchPayload = {
+        ...(window.SIGABM_Turmas ? window.SIGABM_Turmas.getCloudPayloadData() : {}),
+        adminAccounts: envelope.adminAccounts,
         updatedBy: envelope.updatedBy,
         updatedAt: envelope.updatedAt
       };
