@@ -348,9 +348,9 @@ function formatMilitaryMention(entry, isOfficer, mode = atFormatMode) {
   return `**${rank}** ${boldWarAsterisks(fullName, war)}, Mat.: ${mat}`;
  } else {
   const [num, fullName, mat, group, sex, war] = entry;
-  if (mode === "short") return `**AL OF BM** **${war}**, Nº ${num}`;
-  if (mode === "war_mat") return `**AL OF BM** **${war}**, Nº ${num}, Mat.: ${mat}`;
-  return `**AL OF BM** ${boldWarAsterisks(fullName, war)}, Nº ${num}, Mat.: ${mat}`;
+  if (mode === "short") return `**CAD BM** **${war}**, Nº ${num}`;
+  if (mode === "war_mat") return `**CAD BM** **${war}**, Nº ${num}, Mat.: ${mat}`;
+  return `**CAD BM** ${boldWarAsterisks(fullName, war)}, Nº ${num}, Mat.: ${mat}`;
  }
 }
 
@@ -475,7 +475,7 @@ function renderSmartPopup() {
     }
     const label = m.isOfficer
      ? `<b>${esc(m.entry[2])} ${esc(m.entry[3])}</b> (${esc(m.entry[0])}) · Mat. ${esc(m.entry[1])}`
-     : `Nº ${esc(m.entry[0])} — <b>AL OF BM ${esc(m.entry[5])}</b> (${esc(m.entry[1])}) · Mat. ${esc(m.entry[2])}`;
+     : `Nº ${esc(m.entry[0])} — <b>CAD BM ${esc(m.entry[5])}</b> (${esc(m.entry[1])}) · Mat. ${esc(m.entry[2])}`;
     return `<div class="sp-item ${idx === activeCandIdx ? "active" : ""}" onmousedown="event.preventDefault();applySmartCandidate(${idx})">
      <div>${label}</div>
      <div class="sp-mini-btns">
@@ -940,7 +940,7 @@ function setOfficerWar(idx, val) {
 function fillCadetSelect(id) {
  const el = $(id);
  el.innerHTML = '<option value="">— Selecione —</option>' + people.map((p, i) =>
-  `<option value="${i}">Nº ${esc(p[0])} — AL OF BM ${esc(p[5])} (${esc(p[1])}) · Mat. ${esc(p[2])}</option>`
+  `<option value="${i}">Nº ${esc(p[0])} — CAD BM ${esc(p[5])} (${esc(p[1])}) · Mat. ${esc(p[2])}</option>`
  ).join("");
 }
 fillCadetSelect("student");
@@ -1030,9 +1030,9 @@ $("student").addEventListener("change", async () => {
   if (savedForStudent && savedForStudent.student === chosenIdx) {
    const p = people[Number(chosenIdx)];
    const timeStr = savedForStudent.savedAt ? new Date(savedForStudent.savedAt).toLocaleTimeString("pt-BR") : "";
-   if (await askAppConfirm(`Foi encontrado um rascunho salvo neste dispositivo para o Aluno de Dia AL OF BM ${p[5]} (${timeStr}). Deseja retomar esse preenchimento?\n\nClique em Cancelar para iniciar um relatório limpo para ${p[5]}.`, "Retomar Rascunho Salvo")) {
+   if (await askAppConfirm(`Foi encontrado um rascunho salvo neste dispositivo para o Aluno de Dia CAD BM ${p[5]} (${timeStr}). Deseja retomar esse preenchimento?\n\nClique em Cancelar para iniciar um relatório limpo para ${p[5]}.`, "Retomar Rascunho Salvo")) {
     setState(savedForStudent);
-    showToast(`Rascunho de AL OF BM ${p[5]} restaurado!`);
+    showToast(`Rascunho de CAD BM ${p[5]} restaurado!`);
     return;
    }
   }
@@ -1160,7 +1160,7 @@ function renderDuty() {
    <input type="checkbox" class="dutycheck" id="duty_${i}">
    <div class="person-body">
     <label for="duty_${i}" style="margin:0;cursor:pointer;font-weight:500;font-size:12.5px">
-     Nº ${esc(p[0])} — <b>AL OF BM</b> ${boldWarName(p[1], p[5])}
+     Nº ${esc(p[0])} — <b>CAD BM</b> ${boldWarName(p[1], p[5])}
      <span class="student-badge" id="duty_student_badge_${i}" style="display:none">1º — Aluno de Dia (fixo)</span>
     </label>
     <small>Matrícula: ${esc(p[2])} · Turma: ${esc(p[3])} · Nome de Guerra: <b>${esc(p[5])}</b></small>
@@ -1316,7 +1316,7 @@ function renderSleep() {
    <input type="checkbox" class="sleepcheck" id="sleep_${i}">
    <div class="person-body">
     <label for="sleep_${i}" style="margin:0;cursor:pointer;font-weight:500;font-size:12.5px">
-     Nº ${esc(p[0])} — <b>AL OF BM</b> ${boldWarName(p[1], p[5])}
+     Nº ${esc(p[0])} — <b>CAD BM</b> ${boldWarName(p[1], p[5])}
      <span class="duty-badge" id="sleep_duty_badge_${i}" style="display:none">De Serviço</span>
     </label>
     <small>Matrícula: ${esc(p[2])} · Turma: ${esc(p[3])} · ${p[4] === "F" ? "Feminino" : "Masculino"}</small>
@@ -1445,7 +1445,7 @@ window.updatePhotoDesc = (i, val) => { if (photoData[i]) { photoData[i].desc = v
 
 const weekday = s => s ? new Date(s + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long" }) : "";
 
-const MILITARY_RANK_REGEX = /\b(AL\s+OF\s+(?:QOBM|BM)|(?:1º\s+|2º\s+)?TEN\s+(?:QOBM|QOABM|QOAPM|BM)|CAP\s+(?:QOBM|QOABM|QOAPM|BM)|MAJ\s+(?:QOBM|BM)|TC\s+(?:QOBM|BM)|TEN\s+CEL\s+(?:QOBM|BM)|CEL\s+(?:QOBM|BM)|SUB\s*TEN\s+BM|(?:1º\s+|2º\s+|3º\s+)?SGT\s+BM|CB\s+BM|SD\s+BM)\b/gi;
+const MILITARY_RANK_REGEX = /\b((?:CAD|AL\s+OF)\s+(?:QOBM|QOABM|BM)|(?:1º\s+|2º\s+)?TEN\s+(?:QOBM|QOABM|QOAPM|BM)|CAP\s+(?:QOBM|QOABM|QOAPM|BM)|MAJ\s+(?:QOBM|BM)|TC\s+(?:QOBM|BM)|TEN\s+CEL\s+(?:QOBM|BM)|CEL\s+(?:QOBM|BM)|SUB\s*TEN\s+BM|(?:1º\s+|2º\s+|3º\s+)?SGT\s+BM|CB\s+BM|SD\s+BM)\b/gi;
 
 function applyAutoRankAsterisks(rawText) {
  const raw = String(rawText ?? "");
@@ -1797,7 +1797,7 @@ function getSectionManualSummaryForPhoto(sectionId) {
 function formatCadetPernoiteLine(p, idx, arr) {
  const autoOn = $("autoPunctuationToggle") ? $("autoPunctuationToggle").checked : true;
  const punct = autoOn ? (idx < arr.length - 1 ? ";" : ".") : "";
- return `<li><b>AL OF BM</b> ${boldWarName(p[1], p[5])}, Nº ${esc(p[0])}, Mat.: ${esc(p[2])}${punct}</li>`;
+ return `<li><b>CAD BM</b> ${boldWarName(p[1], p[5])}, Nº ${esc(p[0])}, Mat.: ${esc(p[2])}${punct}</li>`;
 }
 
 
@@ -1929,7 +1929,7 @@ function renderPreview() {
  <div id="prev_sec_header" class="${secCls("header")}">
   <div class="reporttitle">RELATÓRIO DO SERVIÇO DE ${student && student[4] === "F" ? "ALUNA DE DIA" : "ALUNO DE DIA"} À ACADEMIA DE BOMBEIROS MILITAR, DAS ${esc(time)}H DO DIA ${esc(fmtDate(date))}, ${esc(weekday(date))}, ÀS ${esc(handover)}H DO DIA ${esc(fmtDate(end24Student.date))}, ${esc(weekday(end24Student.date))}.</div>
   <p><b>LOCAL:</b> BR 324, 540, Via Cia Sul - ABM, CEP: 43.700-000, Simões Filho - BA.</p>
-  <p><b>${student && student[4] === "F" ? "ALUNA DE DIA" : "ALUNO DE DIA"}:</b> ${student ? `<b>AL OF BM</b> ${boldWarName(student[1], student[5])}, Nº ${esc(student[0])}, Mat.: ${esc(student[2])}.` : "[selecionar Aluno(a) de Dia]"}</p>
+  <p><b>${student && student[4] === "F" ? "ALUNA DE DIA" : "ALUNO DE DIA"}:</b> ${student ? `<b>CAD BM</b> ${boldWarName(student[1], student[5])}, Nº ${esc(student[0])}, Mat.: ${esc(student[2])}.` : "[selecionar Aluno(a) de Dia]"}</p>
   ${officerEntries.length > 1
    ? officerEntries.map((entry, idx) => `<p><b>${idx + 1}º OFICIAL DE DIA:</b> ${entry}.</p>`).join("\n  ")
    : `<p><b>OFICIAL DE DIA:</b> ${officerEntries.length === 1 ? officerEntries[0] + "." : "[selecionar Oficial(is) de Dia]"}</p>`}
@@ -1951,7 +1951,7 @@ function renderPreview() {
     ${duty.length ? duty.map((x, idx) => `
      <tr>
       <td>${idx + 1}º</td>
-      <td><b>AL OF BM</b> ${boldWarName(x.p[1], x.p[5])}<br>Mat.: ${esc(x.p[2])}</td>
+      <td><b>CAD BM</b> ${boldWarName(x.p[1], x.p[5])}<br>Mat.: ${esc(x.p[2])}</td>
       <td>${esc(x.p[0])}</td>
       <td>${esc(formatDutyRoleLabel(x.role, x.p, student))}</td>
      </tr>`).join("") : `<tr><td colspan="4">Selecione o Aluno de Dia e o efetivo de serviço no painel lateral.</td></tr>`}
@@ -2089,10 +2089,10 @@ function renderPreview() {
  html += `
  <div id="prev_sec_passagem" class="${secCls("passagem")}">
   <h5>PASSAGEM DO SERVIÇO</h5>
-  <p>Passei o serviço às ${esc(handover)}h do dia ${esc(fmtDate(end24Student.date))} para ${next ? `<b>AL OF BM</b> ${boldWarName(next[1], next[5])}, Nº ${esc(next[0])}, Mat.: ${esc(next[2])}` : "[selecionar próximo Aluno de Dia]"}, com todas as ordens e alterações constantes em relatório.</p>
+  <p>Passei o serviço às ${esc(handover)}h do dia ${esc(fmtDate(end24Student.date))} para ${next ? `<b>CAD BM</b> ${boldWarName(next[1], next[5])}, Nº ${esc(next[0])}, Mat.: ${esc(next[2])}` : "[selecionar próximo Aluno de Dia]"}, com todas as ordens e alterações constantes em relatório.</p>
   <p style="text-align:center;margin-top:26px">Simões Filho - BA, ${esc(fmtDate(end24Student.date))}.</p>
   <div class="sig">
-   ${student ? `${boldWarName(student[1], student[5])} - <b>AL OF QOBM</b>` : "[NOME DO ALUNO DE DIA] - <b>AL OF QOBM</b>"}<br>
+   ${student ? `${boldWarName(student[1], student[5])} - <b>CAD BM</b>` : "[NOME DO ALUNO DE DIA] - <b>CAD BM</b>"}<br>
    ${getStudentTitleByGender(student)}${student ? ` - Nº ${esc(student[0])} | Mat.: ${esc(student[2])}` : ""}
   </div>
  </div>`;
@@ -2440,7 +2440,7 @@ function wRenderSectionWithPhotos(textValue, sectionId, fallbackText) {
 function wCadetPernoiteBullet(p, idx, arr) {
  const autoOn = $("autoPunctuationToggle") ? $("autoPunctuationToggle").checked : true;
  const punct = autoOn ? (idx < arr.length - 1 ? ";" : ".") : "";
- const runs = wRun("AL OF BM ", { bold: true }) + wRunsWarName(p[1], p[5]) + wRun(`, Nº ${p[0]}, Mat.: ${p[2]}${punct}`);
+ const runs = wRun("CAD BM ", { bold: true }) + wRunsWarName(p[1], p[5]) + wRun(`, Nº ${p[0]}, Mat.: ${p[2]}${punct}`);
  return wBulletPara(runs);
 }
 
@@ -2550,7 +2550,7 @@ function buildTrueDocxBlob(includeEmbeddedState = true) {
  const dutyRowsXml = duty.length ? duty.map((x, idx) => `
   <w:tr>
    <w:tc><w:tcPr><w:tcW w:w="1000" w:type="dxa"/>${cellBordersXml}<w:vAlign w:val="center"/></w:tcPr>${wPara(wRun(`${idx + 1}º`, { sz: 21 }), { align: "left", before: 20, after: 20, line: 280 })}</w:tc>
-   <w:tc><w:tcPr><w:tcW w:w="5400" w:type="dxa"/>${cellBordersXml}<w:vAlign w:val="center"/></w:tcPr>${wPara(wRun("AL OF BM ", { bold: true, sz: 21 }) + wRunsWarName(x.p[1], x.p[5], { sz: 21 }), { align: "left", before: 20, after: 20, line: 280 })}${wPara(wRun(`Mat.: ${x.p[2]}`, { sz: 20 }), { align: "left", before: 0, after: 20, line: 280 })}</w:tc>
+   <w:tc><w:tcPr><w:tcW w:w="5400" w:type="dxa"/>${cellBordersXml}<w:vAlign w:val="center"/></w:tcPr>${wPara(wRun("CAD BM ", { bold: true, sz: 21 }) + wRunsWarName(x.p[1], x.p[5], { sz: 21 }), { align: "left", before: 20, after: 20, line: 280 })}${wPara(wRun(`Mat.: ${x.p[2]}`, { sz: 20 }), { align: "left", before: 0, after: 20, line: 280 })}</w:tc>
    <w:tc><w:tcPr><w:tcW w:w="1200" w:type="dxa"/>${cellBordersXml}<w:vAlign w:val="center"/></w:tcPr>${wPara(wRun(x.p[0], { sz: 21 }), { align: "left", before: 20, after: 20, line: 280 })}</w:tc>
    <w:tc><w:tcPr><w:tcW w:w="2600" w:type="dxa"/>${cellBordersXml}<w:vAlign w:val="center"/></w:tcPr>${wPara(wRun(formatDutyRoleLabel(x.role, x.p, student), { sz: 21 }), { align: "left", before: 20, after: 20, line: 280 })}</w:tc>
   </w:tr>`).join("") : `<w:tr><w:tc><w:tcPr><w:tcW w:w="10200" w:type="dxa"/><w:gridSpan w:val="4"/>${cellBordersXml}</w:tcPr>${wPara(wRun("Não consta.", { sz: 21 }), { align: "left", before: 40, after: 40, line: 280 })}</w:tc></w:tr>`;
@@ -2579,7 +2579,7 @@ function buildTrueDocxBlob(includeEmbeddedState = true) {
  const titleStr = `RELATÓRIO DO SERVIÇO DE ${studentTitleUpper} À ACADEMIA DE BOMBEIROS MILITAR, DAS ${time}H DO DIA ${fmtDate(date)}, ${weekday(date).toUpperCase()}, ÀS ${handover}H DO DIA ${fmtDate(end24Student.date)}, ${weekday(end24Student.date).toUpperCase()}.`;
 
  const studentRuns = student
-  ? (wRun("AL OF BM ", { bold: true }) + wRunsWarName(student[1], student[5]) + wRun(`, Nº ${student[0]}, Mat.: ${student[2]}.`))
+  ? (wRun("CAD BM ", { bold: true }) + wRunsWarName(student[1], student[5]) + wRun(`, Nº ${student[0]}, Mat.: ${student[2]}.`))
   : wRun("[selecionar Aluno(a) de Dia]");
 
  const officerParasXml = officerRunsList.length > 1
@@ -2587,12 +2587,12 @@ function buildTrueDocxBlob(includeEmbeddedState = true) {
   : wPara(wRun("OFICIAL DE DIA: ", { bold: true }) + (officerRunsList.length === 1 ? officerRunsList[0] + wRun(".") : wRun("[selecionar Oficial(is) de Dia]")), { before: 80, after: 80 });
 
  const nextStudentRuns = next
-  ? (wRun("AL OF BM ", { bold: true }) + wRunsWarName(next[1], next[5]) + wRun(`, Nº ${next[0]}, Mat.: ${next[2]}`))
+  ? (wRun("CAD BM ", { bold: true }) + wRunsWarName(next[1], next[5]) + wRun(`, Nº ${next[0]}, Mat.: ${next[2]}`))
   : wRun("[selecionar próximo Aluno de Dia]");
 
  const sigLine1Runs = student
-  ? (wRunsWarName(student[1], student[5]) + wRun(" - ") + wRun("AL OF QOBM", { bold: true }))
-  : (wRun("[NOME DO ALUNO DE DIA] - ") + wRun("AL OF QOBM", { bold: true }));
+  ? (wRunsWarName(student[1], student[5]) + wRun(" - ") + wRun("CAD BM", { bold: true }))
+  : (wRun("[NOME DO ALUNO DE DIA] - ") + wRun("CAD BM", { bold: true }));
 
  const sigLine2Runs = wRun(`${studentTitleNormal}${student ? ` - Nº ${student[0]} | Mat.: ${student[2]}` : ""}`);
 
@@ -3206,7 +3206,7 @@ function updateHandoverBannerUI() {
  }
  const p = detectedHandoverInfo.studentEntry;
  banner.style.display = "block";
- txt.innerHTML = `Preencher meu Cabeçalho automaticamente com a Passagem de Serviço detectada: <b>AL OF BM ${esc(p[5])} (Nº ${esc(p[0])})</b> · Assunção em <b>${esc(detectedHandoverInfo.dateBr)} às ${esc(detectedHandoverInfo.assumeTime)}h</b>`;
+ txt.innerHTML = `Preencher meu Cabeçalho automaticamente com a Passagem de Serviço detectada: <b>CAD BM ${esc(p[5])} (Nº ${esc(p[0])})</b> · Assunção em <b>${esc(detectedHandoverInfo.dateBr)} às ${esc(detectedHandoverInfo.assumeTime)}h</b>`;
 }
 
 function openPrevReportModal() {
@@ -3322,7 +3322,7 @@ function preprocessRawReportLines(rawLines) {
     else break;
    }
    const bodies = [];
-   while (scan < step2.length && /^([•\-*\s]*AL\s+OF\s+BM\b)/i.test(norm(step2[scan]))) {
+   while (scan < step2.length && /^([•\-*\s]*(?:CAD|AL\s+OF)\s+BM\b)/i.test(norm(step2[scan]))) {
     let b = step2[scan].replace(/^[•\-*\s]+/, "").trim();
     if (/MAT\.?\s*:?\s*$/i.test(norm(b)) && strayMats.length > 0) b = `${b} ${strayMats.shift()}`;
     bodies.push(b);
@@ -3374,7 +3374,7 @@ function preprocessRawReportLines(rawLines) {
   const isHeaderMeta = /^(LOCAL|ALUN[OA]|\d*º?\s*OFICIAL|ASSUNCAO|SIMOES FILHO|TOTAL DO EFETIVO|PERNOITARAM|SERVICO:|EFETIVO ALOJADO|EFETIVO APECADO|MASCULINO|FEMININO|TURMA ESPADARTES|TURMA GUARDIOES|ORDEM\b|\d+º\b|FOTO\s+\d+)/.test(nT);
   const startsNewParaKw = /^(INICIO\s+AS|AS\s+\d{1,2}H|OBS\b|OBSERVAC|ALEM\s+DOS|TEN\s+BM\b)/.test(nT);
 
-  const startsAlOf = /^AL\s+OF\s+BM\b/.test(nT);
+  const startsAlOf = /^(?:CAD|AL\s+OF)\s+BM\b/.test(nT);
   const prevExpectsAlOf = /(\b(O|OS|A|AS|AO|AOS|DO|DOS|DA|DAS|PELO|PELA|COM|PARA|E)\s*$|\b(COMUNICACAO|ATESTADO|PARTE|BIO)\s*[-–—]?\s*$|\(\s*$)/.test(nPrev);
   const prevEndsCompleteMat = /MAT\.?:?\s*[\d.\-]+(\s*\([A-Z]+\))?[.;,]?$/.test(nPrev);
 
@@ -4281,7 +4281,7 @@ function parseStateObjectIntoImportItems(stateObj, sourceLabel) {
  }
  updateHandoverBannerUI();
  parsedPrevReportItems = items;
- const prevStudentName = (stateObj.student !== "" && people[Number(stateObj.student)]) ? `AL OF BM ${people[Number(stateObj.student)][5]}` : "";
+ const prevStudentName = (stateObj.student !== "" && people[Number(stateObj.student)]) ? `CAD BM ${people[Number(stateObj.student)][5]}` : "";
  $("prevReportStatusText").textContent = `Relatório anterior (${sourceLabel}${prevStudentName ? " — " + prevStudentName : ""}) reconhecido com ${items.length} itens prontos!`;
  renderPrevReportModalItems();
 }
@@ -4445,7 +4445,7 @@ function processExtractedPrevReportLines(lines, sourceLabel) {
    });
   } else if (effectiveSec === "misc") {
    const isFreeLineInMisc = !hadExplicitBullet && (
-    /^AL\s+OF\s+BM\b/i.test(norm(trimmed)) ||
+    /^(?:CAD|AL\s+OF)\s+BM\b/i.test(norm(trimmed)) ||
     /^(1[º°]\s*CFO|TURMA\s+ESPADARTE|TURMA\s+GUARDI|INICIO\s+AS|AS\s+\d{1,2}H|OBS\b|ALEM\s+DOS|TEN\s+BM\b|SEGUE\s+ANEXO)/i.test(norm(trimmed))
    );
    items.push({
