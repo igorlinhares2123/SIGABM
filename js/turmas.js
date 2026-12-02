@@ -328,7 +328,7 @@ window.SIGABM_Turmas = (() => {
   }
 
 
-  const DEFAULT_ESPADARTES_NUMS = {"BEATRIZ": "01", "PORTO": "02", "LINHARES": "03", "FRANCLIN": "04", "RANIERY": "05", "BRENO": "06", "ALBUQUERQUE": "07", "FALCAO": "08", "PATRICIA": "09", "REGINALDO": "10", "CAIQUE": "11", "RIEPER": "12", "FERNANDA": "13", "VAZ": "14", "LAVINIA": "15", "GABRIEL": "16", "RUBEM": "17", "EDUARDO": "18", "SILVA E SILVA": "19", "LOPES": "20", "EMILY": "21", "GESSE": "22", "JULIANA": "23", "JULIO CESAR": "24", "GABRIELA": "25", "SATURNINO": "26", "ESDRAS": "27", "ADRIELE": "28", "CRISTIANE": "29"};
+  const DEFAULT_ESPADARTES_NUMS = {"BEATRIZ": "01", "PORTO": "02", "LINHARES": "03", "FRANCLIN": "04", "RANIERY": "05", "FALCAO": "06", "BRENO": "07", "ALBUQUERQUE": "08", "PATRICIA": "09", "REGINALDO": "10", "CAIQUE": "11", "RIEPER": "12", "FERNANDA": "13", "VAZ": "14", "CRISTIANE": "15", "LAVINIA": "16", "GABRIEL": "17", "RUBEM": "18", "EDUARDO": "19", "SILVA E SILVA": "20", "LOPES": "21", "EMILY": "22", "GESSE": "23", "JULIANA": "24", "JULIO CESAR": "25", "GABRIELA": "26", "SATURNINO": "27", "ESDRAS": "28", "ADRIELE": "29"};
 
   function getCadetNumber(warNameOrIdx) {
     let war = '';

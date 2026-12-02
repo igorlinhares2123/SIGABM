@@ -19,13 +19,13 @@ window.SIGABM_GerenteDeslocamento = (() => {
     'BEATRIZ': { num: '01', fullName: 'ANA BEATRIZ SANTOS SAMPAIO', mat: '92.049.836' },
     'JULIANA': { num: '23', fullName: 'JULIANA MATOS LOPES MOTA', mat: '92.163.595' },
     'LINHARES': { num: '03', fullName: 'IGOR ALVES LINHARES', mat: '92.114.097' },
-    'ALBUQUERQUE': { num: '07', fullName: 'LUÍS HENRIQUE SANTIAGO MONTE ALBUQUERQUE', mat: '92.114.050' },
+    'ALBUQUERQUE': { num: '08', fullName: 'LUÍS HENRIQUE SANTIAGO MONTE ALBUQUERQUE', mat: '92.114.050' },
     'FERNANDA': { num: '13', fullName: 'FERNANDA LEAL SOUZA', mat: '92.163.589' },
     'JULIO CESAR': { num: '24', fullName: 'JÚLIO CESAR FERREIRA DOS SANTOS JUNIOR', mat: '92.163.563' },
     'EMILY': { num: '21', fullName: 'EMILY JULIANE RODRIGUES ALVES DE MOURA', mat: '92.163.566' },
     'RANIERY': { num: '05', fullName: 'YGOR RANIERY NASCIMENTO COSTA', mat: '92.052.157' },
     'REGINALDO': { num: '10', fullName: 'REGINALDO OLIVEIRA CRUZ NETO', mat: '92.114.261' },
-    'FALCÃO': { num: '08', fullName: 'VINICIUS DOS SANTOS FALCÃO', mat: '92.129.056' },
+    'FALCÃO': { num: '06', fullName: 'VINICIUS DOS SANTOS FALCÃO', mat: '92.129.056' },
     'PORTO': { num: '02', fullName: 'RYAN PABLO BASTOS PORTO', mat: '92.163.577' },
     'ADRIELE': { num: '28', fullName: 'ADRIELE MOTA DE OLIVEIRA SANTOS', mat: '92.163.550' },
     'GABRIELA': { num: '25', fullName: 'GABRIELA SILVA LIMA', mat: '92.069.086' },
@@ -39,7 +39,7 @@ window.SIGABM_GerenteDeslocamento = (() => {
     'EDUARDO': { num: '18', fullName: 'ARTHUR EDUARDO DOS SANTOS SOUZA', mat: '92.138.801' },
     'GABRIEL': { num: '16', fullName: 'GABRIEL FIGUEIREDO GOES', mat: '92.163.593' },
     'CRISTIANE': { num: '29', fullName: 'CRISTIANE FIGUEIREDO BARRETO PEREIRA', mat: '30.397.710-2' },
-    'BRENO': { num: '06', fullName: 'BRENO LOPES SOUZA', mat: '89.645.574-6' },
+    'BRENO': { num: '07', fullName: 'BRENO LOPES SOUZA', mat: '89.645.574-6' },
     'LAVINIA': { num: '15', fullName: 'LAVÍNIA DA SILVA SOUZA', mat: '92.163.552' }
   };
 
