@@ -1090,6 +1090,15 @@
 
 
 
+          <div class="px-4 sm:px-5 py-2.5 bg-slate-800 border-b border-slate-700 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <span class="font-bold text-slate-200 uppercase tracking-wider">Atas de Marcas (Repetições e Tempos):</span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-pauta-title="TFM II — Flexão e Abdominal (Repetições - 21/07)" data-pauta-url="https://drive.google.com/file/d/1-kf6_B-7h8sI3-NrOnO2yLtr7LIc7b9l/view?usp=drivesdk" class="open-pauta-btn px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 text-slate-950 font-bold cursor-pointer transition">Ata Flexão / Abdominal</button>
+              <button type="button" data-pauta-title="TFM II — Natação 50m (Tempos - 16/09)" data-pauta-url="https://drive.google.com/file/d/1TxvrCyg4hex2Ioq-Bs44nZWHjkNYH5ob/view?usp=drivesdk" class="open-pauta-btn px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 text-slate-950 font-bold cursor-pointer transition">Ata Natação 50m</button>
+              <button type="button" data-pauta-title="TFM II — Corrida 2.400m (Tempos - 26/10)" data-pauta-url="https://drive.google.com/file/d/1KpJDkkx1zU8qO1kwQvAmpFJckii8ZP41/view?usp=drivesdk" class="open-pauta-btn px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 text-slate-950 font-bold cursor-pointer transition">Ata Corrida 2.400m</button>
+              <button type="button" data-pauta-title="Pauta TFM I (Marcas Gerais)" data-pauta-url="https://drive.google.com/file/d/1yldSKrOOX2YYoH69C__4GCkDqHLp_R7C/view?usp=drivesdk" class="open-pauta-btn px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold cursor-pointer transition">Ata TFM I</button>
+            </div>
+          </div>
           <div class="p-4 sm:p-5 bg-slate-100 text-slate-900 space-y-6" id="tafHallOfFameGrid">
             <!-- Populated dynamically via JS -->
           </div>
@@ -1510,9 +1519,14 @@
             <button type="button" id="entryDrivePautaLink" class="h-10 px-3.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-300 text-xs font-bold flex items-center justify-center whitespace-nowrap transition cursor-pointer" title="Abrir a pauta homologada desta disciplina">
               Ver Pauta Original
             </button>
-            <button type="button" id="btnOpenNewSubjectModal" class="h-10 px-3.5 rounded-lg bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 text-xs font-bold flex items-center justify-center whitespace-nowrap transition cursor-pointer" title="Cadastrar nova disciplina na matriz">
-              Nova Matéria
-            </button>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" id="btnOpenNewSubjectModal" class="h-10 px-2 rounded-lg bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 text-xs font-bold flex items-center justify-center whitespace-nowrap transition cursor-pointer" title="Cadastrar nova disciplina na matriz">
+                + Nova
+              </button>
+              <button type="button" id="btnEditCurrentSubject" class="h-10 px-2 rounded-lg bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 text-xs font-bold flex items-center justify-center whitespace-nowrap transition cursor-pointer" title="Editar nome, créditos ou eixo da disciplina selecionada">
+                Editar
+              </button>
+            </div>
             <button type="button" id="btnResetSubjectGrades" class="h-10 px-3.5 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-bold flex items-center justify-center whitespace-nowrap transition cursor-pointer" title="Apaga as notas lançadas por engano e reabre a disciplina">
               Reabrir Matéria
             </button>
@@ -5496,10 +5510,22 @@
     }
 
     function getPendingSubjectsForCurrentScope() {
-      const yr = state.yearScope === 'all' ? '1' : state.yearScope;
-      const subs = getSubjectsByYear(yr);
+      if (state.yearScope === 'all') {
+        const allPend = [
+          ...(state.data.subjects || []),
+          ...(state.data.subjects_y2 || []),
+          ...(state.data.subjects_y3 || [])
+        ].filter(s => !s.completed);
+        return allPend.length > 0 ? allPend : (state.data.subjects_y2 || []);
+      }
+      const subs = getSubjectsByYear(state.yearScope);
       const pending = subs.filter(s => !s.completed);
-      return pending.length > 0 ? pending : subs.slice(-5);
+      if (pending.length > 0) return pending;
+      // Se o 1º Ano já foi 100% concluído, oferece automaticamente as disciplinas do 2º Ano
+      if (state.yearScope === '1' && Array.isArray(state.data.subjects_y2) && state.data.subjects_y2.length > 0) {
+        return state.data.subjects_y2.filter(s => !s.completed);
+      }
+      return subs;
     }
 
     function renderSubjectPickerModal() {
@@ -5728,14 +5754,37 @@
       });
     }
 
-    function renderReverseCalculator() {
-      const officialY1 = computeSingleYearStandings('1', false);
-      const mapY1 = {};
-      officialY1.forEach(r => { mapY1[r.name] = r; });
+    function populateReverseCalcScopes() {
+      const sel = document.getElementById('calcSubjectScope');
+      if (!sel) return;
+      const prev = sel.value;
+      const pendSubs = getPendingSubjectsForCurrentScope();
+      const totalCr = pendSubs.reduce((a, s) => a + (Number(s.credits) || 0), 0);
+      const opts = [
+        `<option value="all">Todas as Pendentes (${pendSubs.length} mat. / ${totalCr} cr)</option>`,
+        `<option value="year2">Média Geral do 2º Ano Inteiro (Recuperação)</option>`,
+        `<option value="year3">Média Geral do 3º Ano Inteiro (Recuperação)</option>`,
+        ...pendSubs.map(s => `<option value="${s.id}">${s.name} (${s.credits} cr - ${s.year || 2}º Ano)</option>`)
+      ];
+      sel.innerHTML = opts.join('');
+      if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+    }
 
-      const heroName = document.getElementById('calcHeroSelect')?.value || officialY1[0]?.name;
-      const rivalName = document.getElementById('calcRivalSelect')?.value || officialY1[1]?.name;
-      const scopeVal = document.getElementById('calcSubjectScope')?.value || '28';
+    function renderReverseCalculator() {
+      const selScopeEl = document.getElementById('calcSubjectScope');
+      if (selScopeEl && !selScopeEl.dataset.dynamicReady) {
+        populateReverseCalcScopes();
+        selScopeEl.dataset.dynamicReady = '1';
+      }
+      const activeYr = (state.yearScope === '2' || state.yearScope === '3') ? state.yearScope : '1';
+      const officialY1 = computeSingleYearStandings(activeYr, false);
+      const fallbackY1 = officialY1.length ? officialY1 : computeSingleYearStandings('1', false);
+      const mapY1 = {};
+      fallbackY1.forEach(r => { mapY1[r.name] = r; });
+
+      const heroName = document.getElementById('calcHeroSelect')?.value || fallbackY1[0]?.name;
+      const rivalName = document.getElementById('calcRivalSelect')?.value || fallbackY1[1]?.name;
+      const scopeVal = document.getElementById('calcSubjectScope')?.value || 'all';
       const rivalGrade = parseFloat(document.getElementById('calcRivalGrade')?.value || '9.50');
 
       const hero = mapY1[heroName];
@@ -5748,7 +5797,7 @@
         return;
       }
 
-      if (scopeVal === 'year2') {
+      if (scopeVal === 'year2' || scopeVal === 'year3') {
         const avgDiffY1 = hero.avg - rival.avg;
         const neededY2Avg = rivalGrade - avgDiffY1;
         box.innerHTML = `
@@ -5763,14 +5812,19 @@
         return;
       }
 
-      const currentPendIds = state.data.subjects.filter(s => !s.completed).map(s => s.id);
+      const allSubsPool = [
+        ...(state.data.subjects || []),
+        ...(state.data.subjects_y2 || []),
+        ...(state.data.subjects_y3 || [])
+      ];
+      const currentPendIds = getPendingSubjectsForCurrentScope().map(s => s.id);
       const scopeIds = scopeVal === 'all'
-        ? (currentPendIds.length > 0 ? currentPendIds : [28, 32, 26, 6])
+        ? currentPendIds
         : scopeVal.split(',').map(Number);
       const creditsInPlay = scopeIds.reduce((acc, id) => {
-        const sub = state.data.subjects.find(s => s.id === id);
-        return acc + (sub ? sub.credits : 0);
-      }, 0);
+        const sub = allSubsPool.find(s => s.id === id);
+        return acc + (sub ? Number(sub.credits || 0) : 0);
+      }, 0) || 1;
 
       const currentGapPts = hero.points - rival.points;
       const exactNeededGrade = rivalGrade - (currentGapPts / creditsInPlay);
@@ -9185,16 +9239,16 @@
     }
 
   </script>
-  <script src="js/lancamento_notas.js?v=2"></script>
-  <script src="js/taf.js?v=2"></script>
-  <script src="js/xerife_cdf.js?v=2"></script>
-  <script src="js/turmas.js?v=2"></script>
-  <script src="js/mapa_forca.js?v=2"></script>
-  <script src="js/rancho.js?v=2"></script>
-  <script src="js/deslocamento.js?v=2"></script>
-  <script src="js/auth_blindagem.js?v=2"></script>
-  <script src="js/sync.js?v=2"></script>
-  <script src="js/export_mivic.js?v=2"></script>
+  <script src="js/lancamento_notas.js?v=3"></script>
+  <script src="js/taf.js?v=3"></script>
+  <script src="js/xerife_cdf.js?v=3"></script>
+  <script src="js/turmas.js?v=3"></script>
+  <script src="js/mapa_forca.js?v=3"></script>
+  <script src="js/rancho.js?v=3"></script>
+  <script src="js/deslocamento.js?v=3"></script>
+  <script src="js/auth_blindagem.js?v=3"></script>
+  <script src="js/sync.js?v=3"></script>
+  <script src="js/export_mivic.js?v=3"></script>
   <script>
 
     function renderStatsTab() {
@@ -12207,11 +12261,36 @@
       }
 
 
+
+      const btnEditSub = document.getElementById('btnEditCurrentSubject');
+      if (btnEditSub) {
+        btnEditSub.addEventListener('click', () => {
+          const selId = Number(document.getElementById('entrySubjectSelect')?.value);
+          const sub = findSubjectAnywhere(selId);
+          if (!sub) { showToast('Selecione uma disciplina para editar.'); return; }
+          const newName = prompt('Nome da disciplina:', sub.name);
+          if (newName === null) return;
+          const newCr = prompt('Créditos da disciplina (ex: 2, 3, 4):', String(sub.credits));
+          if (newCr === null) return;
+          const crNum = parseFloat(String(newCr).replace(',', '.'));
+          if (!newName.trim() || isNaN(crNum) || crNum <= 0) {
+            showToast('Dados inválidos. Nenhuma alteração aplicada.');
+            return;
+          }
+          sub.name = newName.trim().toUpperCase();
+          sub.credits = crNum;
+          saveStateLocal();
+          renderAll();
+          syncPushToCloud();
+          showToast(`Disciplina "${sub.name}" (${sub.credits} cr) atualizada.`);
+        });
+      }
+
       // Restaura conta logada, modo, aba e sub-aba após todos os seletores e listeners carregarem
       restorePersistentSession();
     });
   </script>
-  <script src="js/relatorio_servico.js?v=2" defer></script>
-  <script src="js/relatorio_servico_extras.js?v=2" defer></script>
+  <script src="js/relatorio_servico.js?v=3" defer></script>
+  <script src="js/relatorio_servico_extras.js?v=3" defer></script>
 </body>
 </html>
