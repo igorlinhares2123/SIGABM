@@ -92,6 +92,74 @@ window.SIGABM_Comunicacoes = (() => {
     return false;
   }
 
+  function getCurrentUserDutyAuthority() {
+    const u = (typeof state !== 'undefined' && state.currentUser) ? norm(state.currentUser) : '';
+    if (!u) return { canAll: false, isEspadartes: false, isGuardiao: false, roleLabel: '' };
+    if (canManageCD()) return { canAll: true, isEspadartes: false, isGuardiao: false, roleLabel: 'Coordenação / Staff' };
+
+    const base = (window.SIGABM_AlunoDia && typeof window.SIGABM_AlunoDia.getBaseAlunos === 'function')
+      ? window.SIGABM_AlunoDia.getBaseAlunos()
+      : [];
+    const meObj = base.find(a => norm(a.guerra) === u);
+    const isEsp = !meObj || meObj.pel === 'ESPADARTES';
+    const isGua = !!(meObj && meObj.pel !== 'ESPADARTES');
+
+    // Check Escala de Serviço oficial do dia primeiro
+    let dutyRole = '';
+    if (window.SIGABM_EscalaServico && typeof window.SIGABM_EscalaServico.getTodayDutyRole === 'function') {
+      const r = window.SIGABM_EscalaServico.getTodayDutyRole(state.currentUser);
+      if (r === 'Aluno de Dia' || r === 'Adjunto ao Aluno de Dia' || r === 'Comandante da Guarda') dutyRole = r;
+    }
+    // Fallback: Check Aluno de Dia, Adjunto, Cmt da Guarda from Mapa de Força
+    if (window.SIGABM_AlunoDia && typeof window.SIGABM_AlunoDia.getCloudSnapshot === 'function' && meObj) {
+      const snap = window.SIGABM_AlunoDia.getCloudSnapshot() || {};
+      if (!dutyRole && snap.alDia && snap.alDia === meObj.num) dutyRole = 'Aluno de Dia';
+      else if (!dutyRole && snap.adj && snap.adj === meObj.num) dutyRole = 'Adjunto ao Aluno de Dia';
+      else if (!dutyRole && snap.cmt && snap.cmt === meObj.num) dutyRole = 'Comandante da Guarda';
+    }
+    // Check Funções de Comando: Xerife, Gerente de Rancho, Gerente de Deslocamento
+    if (!dutyRole && typeof getXerifeSemana === 'function' && norm(getXerifeSemana()) === u) {
+      dutyRole = 'Xerife de Turma';
+    }
+    if (!dutyRole && window.SIGABM_GerenteRancho && typeof window.SIGABM_GerenteRancho.getActiveManager === 'function') {
+      try { if (norm(window.SIGABM_GerenteRancho.getActiveManager()) === u) dutyRole = 'Gerente de Rancho'; } catch (e) {}
+    }
+    if (!dutyRole && window.SIGABM_GerenteDeslocamento && typeof window.SIGABM_GerenteDeslocamento.getActiveManager === 'function') {
+      try { if (norm(window.SIGABM_GerenteDeslocamento.getActiveManager()) === u) dutyRole = 'Gerente de Deslocamento'; } catch (e) {}
+    }
+
+    return {
+      canAll: !!dutyRole && !isGua,
+      canGuardioesOnly: !dutyRole && isEsp,
+      isEspadartes: isEsp,
+      isGuardiao: isGua,
+      roleLabel: dutyRole || (isEsp ? '2º CFO Espadartes' : '1º CFO Guardiões')
+    };
+  }
+
+  function canEmitCom() {
+    const auth = getCurrentUserDutyAuthority();
+    return auth.canAll || auth.canGuardioesOnly;
+  }
+
+  function getCommunicableCadets() {
+    const auth = getCurrentUserDutyAuthority();
+    const espList = getOrderedCadets().map(c => ({ ...c, turma: '2º CFO 2025 - ESPADARTES', isEsp: true }));
+    const base = (window.SIGABM_AlunoDia && typeof window.SIGABM_AlunoDia.getBaseAlunos === 'function')
+      ? window.SIGABM_AlunoDia.getBaseAlunos()
+      : [];
+    const guaList = base
+      .filter(a => a.pel !== 'ESPADARTES')
+      .map(a => ({ war: a.guerra, num: a.num, numInt: parseInt(a.num, 10) || 99, turma: '1º CFO 2026 - GUARDIÕES', isEsp: false }))
+      .sort((a, b) => a.numInt - b.numInt);
+
+    // Guardião NUNCA pode comunicar Espadartes
+    if (auth.isGuardiao) return [];
+    if (auth.canAll) return [...espList, ...guaList];
+    if (auth.canGuardioesOnly) return guaList;
+    return [];
+  }
+
   function getDeletedSet(key) {
     try {
       const arr = JSON.parse(localStorage.getItem(key) || '[]');
@@ -202,12 +270,16 @@ window.SIGABM_Comunicacoes = (() => {
   }
 
   function populateFormSelects() {
-    const cadets = getOrderedCadets();
-    const opts = cadets.map(c => `<option value="${esc(c.war)}">Nº ${c.num} — CAD BM ${esc(c.war)}</option>`).join('');
-    ['comNewCadetSelect', 'foNewCadetSelect'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el && el.options.length === 0) el.innerHTML = opts;
-    });
+    const foCadets = getOrderedCadets();
+    const foEl = document.getElementById('foNewCadetSelect');
+    if (foEl) {
+      foEl.innerHTML = foCadets.map(c => `<option value="${esc(c.war)}">Nº ${c.num} — CAD BM ${esc(c.war)}</option>`).join('');
+    }
+    const comCadets = getCommunicableCadets();
+    const comEl = document.getElementById('comNewCadetSelect');
+    if (comEl) {
+      comEl.innerHTML = comCadets.map(c => `<option value="${esc(c.war)}" data-num="${esc(c.num)}" data-turma="${esc(c.turma)}">Nº ${c.num} — CAD BM ${esc(c.war)} (${c.isEsp ? 'Espadartes' : 'Guardiões'})</option>`).join('');
+    }
 
     const fSel = document.getElementById('comNewFaltaSelect');
     if (fSel && fSel.options.length === 0) {
@@ -237,7 +309,7 @@ window.SIGABM_Comunicacoes = (() => {
   }
 
   function createCom() {
-    if (!canManageCD()) return;
+    if (!canEmitCom()) return;
     const cadet = document.getElementById('comNewCadetSelect')?.value || '';
     const faltaCode = document.getElementById('comNewFaltaSelect')?.value || '';
     const dateIso = document.getElementById('comNewDateInput')?.value || new Date().toISOString().slice(0, 10);
@@ -248,14 +320,16 @@ window.SIGABM_Comunicacoes = (() => {
       return;
     }
     const faltaObj = NGA_FALTAS.find(f => f.code === faltaCode);
-    const cadObj = getOrderedCadets().find(c => c.war === cadet);
+    const selOpt = document.getElementById('comNewCadetSelect')?.selectedOptions?.[0];
+    const cadObj = getCommunicableCadets().find(c => c.war === cadet);
+    if (!cadObj) { if (typeof showToast === 'function') showToast('Sem precedência para comunicar este militar.'); return; }
     const now = Date.now();
     const item = {
       id: 'com_' + now,
       cadet,
       cadetNum: cadObj ? cadObj.num : '00',
-      turma: '2º CFO 2025 - ESPADARTES',
-      comunicante: state.currentUser || 'CD',
+      turma: (selOpt && selOpt.getAttribute('data-turma')) || cadObj.turma || '2º CFO 2025 - ESPADARTES',
+      comunicante: (state.currentUser || 'CD') + (getCurrentUserDutyAuthority().roleLabel ? ' (' + getCurrentUserDutyAuthority().roleLabel + ')' : ''),
       porDeterminacao: porDet,
       dateIso,
       faltaCode: faltaCode || 'NGA',
@@ -330,7 +404,8 @@ window.SIGABM_Comunicacoes = (() => {
     if (!com) return;
     const isCD = canManageCD();
     const isOwner = norm(state.currentUser) === norm(com.cadet);
-    if (!isCD && !isOwner) return;
+    const isAuthor = norm(com.comunicante).startsWith(norm(state.currentUser));
+    if (!isCD && !isOwner && !isAuthor) return;
 
     activeModalComId = comId;
     const modal = document.getElementById('comDetailModal');
@@ -615,12 +690,12 @@ window.SIGABM_Comunicacoes = (() => {
     const isCD = canManageCD();
     const curUser = (typeof state !== 'undefined' && state.currentUser) ? state.currentUser : '';
 
-    document.getElementById('btnOpenNewComForm')?.classList.toggle('hidden', !isCD);
+    document.getElementById('btnOpenNewComForm')?.classList.toggle('hidden', !canEmitCom());
     document.getElementById('btnOpenNewFoForm')?.classList.toggle('hidden', !isCD);
 
     // Filter strictly by role
     const allComs = loadComs();
-    const visComs = isCD ? allComs : allComs.filter(c => norm(c.cadet) === norm(curUser));
+    const visComs = isCD ? allComs : allComs.filter(c => norm(c.cadet) === norm(curUser) || norm(c.comunicante).startsWith(norm(curUser)));
     const allFos = loadFoPlus();
     const visFos = isCD ? allFos : allFos.filter(f => norm(f.cadet) === norm(curUser));
 
@@ -711,7 +786,9 @@ window.SIGABM_Comunicacoes = (() => {
       if (isOwner && c.status === 'aguardando_defesa') {
         out.push({
           id: 'notif_com_def_' + c.id,
-          type: 'COMUNICAÇÃO (FO-)',
+          category: 'COMUNICAÇÃO (FO-)',
+          createdAt: c.updatedAt || c.createdAt || Date.now(),
+          targetSub: '',
           priority: 1,
           title: `Comunicação recebida (${c.faltaCode}) — Prazo 24h para defesa`,
           subtitle: c.descricao.slice(0, 90),
@@ -722,7 +799,9 @@ window.SIGABM_Comunicacoes = (() => {
       if (isCD && c.status === 'em_analise') {
         out.push({
           id: 'notif_com_cd_' + c.id,
-          type: 'COMUNICAÇÃO (FO-)',
+          category: 'COMUNICAÇÃO (FO-)',
+          createdAt: c.updatedAt || c.createdAt || Date.now(),
+          targetSub: '',
           priority: 1,
           title: `Defesa apresentada: CAD BM ${c.cadet} (${c.faltaCode})`,
           subtitle: 'Aguardando opinativo e julgamento da CD.',
@@ -733,7 +812,9 @@ window.SIGABM_Comunicacoes = (() => {
       if (isOwner && (c.status === 'arquivada' || c.status === 'punida')) {
         out.push({
           id: 'notif_com_res_' + c.id + '_' + c.status,
-          type: 'COMUNICAÇÃO (FO-)',
+          category: 'COMUNICAÇÃO (FO-)',
+          createdAt: c.updatedAt || c.createdAt || Date.now(),
+          targetSub: '',
           priority: 2,
           title: c.status === 'arquivada' ? `Comunicação ${c.faltaCode} arquivada` : `Julgamento publicado (${c.sancaoTipo})`,
           subtitle: c.bioNum ? `Publicado em ${c.bioNum}` : 'Abra para conferir o parecer da CD.',
@@ -750,7 +831,9 @@ window.SIGABM_Comunicacoes = (() => {
         if (st.daysLeft <= 5) {
           out.push({
             id: 'notif_fo_exp_' + f.id,
-            type: 'FO+ (BANCO DE HORAS)',
+            category: 'FO+ (BANCO DE HORAS)',
+            createdAt: f.updatedAt || f.createdAt || Date.now(),
+            targetSub: '',
             priority: 1,
             title: `FO+ (${st.rem}h) vence em ${st.daysLeft} dia(s)`,
             subtitle: `${f.nivel} • Válido até ${fmtDateBr(f.expiresDate)}`,
@@ -760,7 +843,9 @@ window.SIGABM_Comunicacoes = (() => {
         } else {
           out.push({
             id: 'notif_fo_new_' + f.id,
-            type: 'FO+ (BANCO DE HORAS)',
+            category: 'FO+ (BANCO DE HORAS)',
+            createdAt: f.updatedAt || f.createdAt || Date.now(),
+            targetSub: '',
             priority: 3,
             title: `FO+ creditado: ${f.nivel} (+${f.hoursTotal}h)`,
             subtitle: f.motivo.slice(0, 80),
