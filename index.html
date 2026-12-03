@@ -423,6 +423,11 @@
             <span class="sidebar-label truncate flex-1">Deslocamento</span>
           </button>
 
+          <button type="button" id="navTabEscalaDesk" data-tab="escala" title="Escala de Serviço" class="nav-tab-btn btn-tactile w-full text-left px-2.5 py-2 rounded-lg text-xs flex items-center justify-start gap-2.5">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span class="sidebar-label truncate flex-1">Escala de Serviço</span>
+          </button>
+
           <!-- ÁREA 3: INSTITUCIONAL -->
           <div class="sidebar-label sidebar-section-hdr">Institucional</div>
 
@@ -3847,6 +3852,122 @@
     </section>
 
     <!-- ===================================================================== -->
+
+    <!-- ===================================================================== -->
+    <!-- TAB ESCALA DE SERVIÇO (ROTINA DA ABM — NGA ANEXO I)                   -->
+    <!-- ===================================================================== -->
+    <section id="tab-escala" class="tab-panel hidden space-y-3.5">
+      <div class="bg-white border border-slate-300 rounded-xl p-3.5 shadow-xs space-y-3 text-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-950">Escala de Serviço</h2>
+            <p class="text-[11px] text-slate-600">Escalante: <strong id="escCurrentEscalanteLbl" class="text-slate-900">Não designado</strong> • Passagem às 07h00</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <span id="escMyNextDutyPill" class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-300 font-bold text-slate-900 text-[11px]">Sem serviço agendado</span>
+            <button type="button" id="btnEscOpenEditModal" onclick="window.SIGABM_EscalaServico.openEditModal()" class="hidden h-8 px-3 rounded-lg bg-[#DA291C] hover:bg-[#B01E14] text-white font-bold text-[10.5px] uppercase cursor-pointer">Lançar / Editar Dia</button>
+            <button type="button" id="btnEscPullFromMapa" onclick="window.SIGABM_EscalaServico.importFromMapaForca()" class="hidden h-8 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-[10.5px] uppercase cursor-pointer">Puxar do Mapa</button>
+          </div>
+        </div>
+
+        <div id="escBoxDesignarEscalante" class="hidden p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+            <label for="escSelectEscalante" class="font-bold text-slate-700 shrink-0">Gerente de Escalas:</label>
+            <select id="escSelectEscalante" class="h-8 flex-1 sm:max-w-xs bg-white border border-slate-300 rounded px-2 font-bold text-slate-900"></select>
+          </div>
+          <button type="button" onclick="window.SIGABM_EscalaServico.saveEscalante()" class="h-8 px-3 rounded bg-slate-900 hover:bg-slate-800 text-white font-bold text-[10.5px] uppercase cursor-pointer">Designar</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" id="btnEscViewHoje" onclick="window.SIGABM_EscalaServico.setSubView('hoje')" class="py-2 px-3 rounded-lg font-bold uppercase tracking-wide text-[11px] bg-slate-900 text-white border-b-2 border-[#DA291C] cursor-pointer transition text-center">
+            1. Guarnição e Próximos Dias
+          </button>
+          <button type="button" id="btnEscViewBalanco" onclick="window.SIGABM_EscalaServico.setSubView('balanco')" class="py-2 px-3 rounded-lg font-bold uppercase tracking-wide text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 cursor-pointer transition text-center">
+            2. Balanço de Serviços
+          </button>
+        </div>
+      </div>
+
+      <!-- Vista 1: Guarnição do Dia + Próximos 7 Dias -->
+      <div id="escViewHoje" class="space-y-3">
+        <div class="bg-white border border-slate-300 rounded-xl p-3.5 shadow-xs space-y-3">
+          <div class="flex items-center gap-2 text-xs">
+            <label for="escDatePicker" class="font-bold text-slate-700">Consultar Data:</label>
+            <input id="escDatePicker" type="date" onchange="window.SIGABM_EscalaServico.selectDate(this.value)" class="h-8 px-2.5 rounded-lg border border-slate-300 bg-slate-50 font-bold text-slate-950" />
+          </div>
+          <div id="escSelectedDayCard" class="space-y-2.5"></div>
+        </div>
+
+        <div class="bg-white border border-slate-300 rounded-xl p-3.5 shadow-xs space-y-2">
+          <h3 class="text-xs font-bold uppercase text-slate-900">Próximos 7 Dias</h3>
+          <div id="escUpcomingList" class="space-y-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Vista 2: Balanço de Serviços -->
+      <div id="escViewBalanco" class="hidden bg-white border border-slate-300 rounded-xl overflow-hidden shadow-xs">
+        <div class="max-h-[480px] overflow-y-auto">
+          <table class="w-full text-left border-collapse clean-table">
+            <thead class="sticky top-0 z-10">
+              <tr>
+                <th class="w-12 text-center">Nº</th>
+                <th>Militar</th>
+                <th class="w-20 text-center">Dia Útil</th>
+                <th class="w-20 text-center">FDS/Fer.</th>
+                <th class="w-20 text-center">Total</th>
+              </tr>
+            </thead>
+            <tbody id="escBalanceTableBody" class="divide-y divide-slate-200 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Modal Lançar / Editar Serviço do Dia -->
+      <div id="escEditModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3" onclick="if(event.target.id==='escEditModal') window.SIGABM_EscalaServico.closeEditModal()">
+        <div class="bg-white border-2 border-slate-900 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-hidden shadow-2xl flex flex-col">
+          <div class="px-4 py-3 bg-slate-900 text-white border-b-2 border-[#DA291C] flex items-center justify-between gap-2">
+            <h3 class="text-xs sm:text-sm font-extrabold uppercase">Lançar Efetivo de Serviço</h3>
+            <button type="button" onclick="window.SIGABM_EscalaServico.closeEditModal()" class="px-2 py-0.5 rounded bg-slate-800 text-white text-xs font-bold cursor-pointer">✕</button>
+          </div>
+          <div class="p-4 overflow-y-auto space-y-3 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center">
+              <div>
+                <label class="block font-bold text-slate-700 mb-0.5">Data do Serviço</label>
+                <input id="escEditDateInput" type="date" class="w-full h-9 px-2 rounded-lg border border-slate-300 bg-slate-50 font-bold text-slate-950" />
+              </div>
+              <label class="inline-flex items-center gap-2 font-bold text-slate-800 pt-4 cursor-pointer">
+                <input id="escEditHolidayCheck" type="checkbox" class="w-4 h-4 accent-[#DA291C]" />
+                <span>Fim de semana / Feriado</span>
+              </label>
+            </div>
+            <div class="space-y-2">
+              <div>
+                <label class="block font-bold text-slate-700 mb-0.5">Aluno de Dia (Ouro)</label>
+                <select id="escEditAlDia" class="w-full h-9 px-2 rounded-lg border border-slate-300 bg-white font-bold text-slate-900"></select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-0.5">Adjunto (Prata)</label>
+                <select id="escEditAdj" class="w-full h-9 px-2 rounded-lg border border-slate-300 bg-white font-bold text-slate-900"></select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-0.5">Comandante da Guarda (Bronze)</label>
+                <select id="escEditCmt" class="w-full h-9 px-2 rounded-lg border border-slate-300 bg-white font-bold text-slate-900"></select>
+              </div>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Sentinelas / Plantonistas:</label>
+              <div id="escEditSentinelasList" class="max-h-48 overflow-y-auto divide-y divide-slate-100 border border-slate-300 rounded-lg p-1"></div>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-0.5">Observação / Permuta (Opcional)</label>
+              <input id="escEditObsInput" type="text" placeholder="Ex: Permuta autorizada pela CD..." class="w-full h-9 px-2.5 rounded-lg border border-slate-300 bg-white text-slate-900" />
+            </div>
+            <button type="button" onclick="window.SIGABM_EscalaServico.saveDayFromModal()" class="w-full py-2.5 rounded-lg bg-[#DA291C] hover:bg-[#B01E14] text-white font-bold uppercase cursor-pointer">Salvar Escala do Dia</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- TAB COORDENAÇÃO: DIREÇÃO, CE, CD E AVISOS OFICIAIS COM CONTROLE CIENTE -->
     <!-- ===================================================================== -->
     <section id="tab-coordenacao" class="tab-panel hidden space-y-4">
@@ -8236,43 +8357,7 @@
         const t = String(n.title || '');
         if (t.includes('TREINAMENTO FISICO MILITAR 2')) {
           const s28 = findSubjectAnywhere(28);
-          if (s28 && !s28.completed) 
-      // 1. Comunicações Disciplinares (FO-) e Banco de FO+
-      if (window.SIGABM_Comunicacoes && typeof window.SIGABM_Comunicacoes.getNotifications === 'function') {
-        window.SIGABM_Comunicacoes.getNotifications().forEach(n => false.unshift(n));
-      }
-      // 2. Deslocamento pendente do militar
-      if (window.SIGABM_GerenteDeslocamento && typeof window.SIGABM_GerenteDeslocamento.getActivePeriod === 'function' && state.currentUser) {
-        try {
-          const dp = window.SIGABM_GerenteDeslocamento.getActivePeriod();
-          if (dp && !dp.locked && (!dp.entries || !dp.entries[state.currentUser])) {
-            false.unshift({
-              id: 'notif_desloc_pend_' + dp.id,
-              type: 'DESLOCAMENTO',
-              title: 'Deslocamento aberto: sinalize sua pretensão',
-              subtitle: dp.title || 'Período aberto',
-              date: 'Pendente',
-              targetTab: 'deslocamento'
-            });
-          }
-        } catch (e) {}
-      }
-      // 3. CDFs aguardando conferência da CE (Staff / Moderadores)
-      if (typeof canCurrentUserValidateCdf === 'function' && canCurrentUserValidateCdf() && typeof getCdfLogs === 'function') {
-        const pendCdf = getCdfLogs().filter(c => !c.verifiedCe).length;
-        if (pendCdf > 0) {
-          false.unshift({
-            id: 'notif_cdf_ce_' + pendCdf,
-            type: 'CONTROLE DE CDF (CE)',
-            title: `${pendCdf} registro(s) de CDF aguardando conferência`,
-            subtitle: 'Acesse Disciplinas > Carga Horária e CDFs.',
-            date: 'Pendente',
-            targetTab: 'estatisticas'
-          });
-        }
-      }
-
-      return false;
+          if (s28 && !s28.completed) return false;
         }
         return true;
       });
@@ -8398,7 +8483,48 @@
       const ranchoDynamicNotifs = (window.SIGABM_GerenteRancho && typeof window.SIGABM_GerenteRancho.getDynamicRanchoNotifications === 'function')
         ? window.SIGABM_GerenteRancho.getDynamicRanchoNotifications()
         : [];
-      const combined = [...ranchoDynamicNotifs, ...taggedCustom, ...coordOrdersNotifs, ...taggedLib, ...taggedSub, ...taggedBase];
+      const comDynamicNotifs = (window.SIGABM_Comunicacoes && typeof window.SIGABM_Comunicacoes.getNotifications === 'function')
+        ? window.SIGABM_Comunicacoes.getNotifications().map((n, idx) => ({ ...n, category: n.category || n.type || 'COMUNICAÇÃO (FO-)', _seq: 2000 - idx }))
+        : [];
+      const extraPriorityNotifs = [];
+      if (window.SIGABM_GerenteDeslocamento && typeof window.SIGABM_GerenteDeslocamento.getActivePeriod === 'function' && state.currentUser) {
+        try {
+          const dp = window.SIGABM_GerenteDeslocamento.getActivePeriod();
+          if (dp && !dp.locked && (!dp.entries || !dp.entries[state.currentUser])) {
+            extraPriorityNotifs.push({
+              id: 'notif_desloc_pend_' + dp.id,
+              createdAt: Date.now(),
+              _seq: 1800,
+              category: 'DESLOCAMENTO',
+              title: 'Deslocamento aberto: sinalize sua pretensão',
+              subtitle: dp.title || 'Período aberto',
+              date: 'Pendente',
+              targetTab: 'deslocamento',
+              targetSub: ''
+            });
+          }
+        } catch (e) {}
+      }
+      if (typeof canCurrentUserValidateCdf === 'function' && canCurrentUserValidateCdf() && typeof getCdfLogs === 'function') {
+        const pendCdf = getCdfLogs().filter(c => !c.verifiedCe).length;
+        if (pendCdf > 0) {
+          extraPriorityNotifs.push({
+            id: 'notif_cdf_ce_' + pendCdf,
+            createdAt: Date.now(),
+            _seq: 1700,
+            category: 'CONTROLE DE CDF (CE)',
+            title: `${pendCdf} registro(s) de CDF aguardando conferência`,
+            subtitle: 'Acesse Disciplinas > Carga Horária e CDFs.',
+            date: 'Pendente',
+            targetTab: 'estatisticas',
+            targetSub: ''
+          });
+        }
+      }
+      const escDynamicNotifs = (window.SIGABM_EscalaServico && typeof window.SIGABM_EscalaServico.getNotifications === 'function')
+        ? window.SIGABM_EscalaServico.getNotifications().map((n, idx) => ({ ...n, _seq: 1900 - idx }))
+        : [];
+      const combined = [...comDynamicNotifs, ...escDynamicNotifs, ...extraPriorityNotifs, ...ranchoDynamicNotifs, ...taggedCustom, ...coordOrdersNotifs, ...taggedLib, ...taggedSub, ...taggedBase];
       const deduped = combined.filter(item => {
         if (!item || !item.id || seenIds.has(item.id)) return false;
         seenIds.add(item.id);
@@ -8616,7 +8742,8 @@
           'FO+ (BANCO DE HORAS)': 'bg-emerald-700 text-white border-emerald-900',
           'DESLOCAMENTO': 'bg-blue-700 text-white border-blue-900',
           'FUNÇÃO DE COMANDO': 'bg-slate-900 text-amber-300 border-slate-900',
-          'CONTROLE DE CDF (CE)': 'bg-amber-100 text-amber-950 border-amber-400'
+          'CONTROLE DE CDF (CE)': 'bg-amber-100 text-amber-950 border-amber-400',
+          'ESCALA DE SERVIÇO': 'bg-amber-500 text-slate-950 border-amber-700'
         };
         listEl.innerHTML = allNotifs.map(n => {
           const isUnread = !seen.has(n.id);
@@ -9403,17 +9530,18 @@
     }
 
   </script>
-  <script src="js/lancamento_notas.js?v=4"></script>
-  <script src="js/taf.js?v=4"></script>
-  <script src="js/xerife_cdf.js?v=4"></script>
-  <script src="js/turmas.js?v=4"></script>
-  <script src="js/mapa_forca.js?v=4"></script>
-  <script src="js/rancho.js?v=4"></script>
-  <script src="js/deslocamento.js?v=4"></script>
-  <script src="js/auth_blindagem.js?v=4"></script>
-  <script src="js/sync.js?v=4"></script>
-  <script src="js/export_mivic.js?v=4"></script>
-  <script src="js/comunicacoes.js?v=4"></script>
+  <script src="js/lancamento_notas.js?v=6"></script>
+  <script src="js/taf.js?v=6"></script>
+  <script src="js/xerife_cdf.js?v=6"></script>
+  <script src="js/turmas.js?v=6"></script>
+  <script src="js/mapa_forca.js?v=6"></script>
+  <script src="js/rancho.js?v=6"></script>
+  <script src="js/deslocamento.js?v=6"></script>
+  <script src="js/auth_blindagem.js?v=6"></script>
+  <script src="js/sync.js?v=6"></script>
+  <script src="js/export_mivic.js?v=6"></script>
+  <script src="js/comunicacoes.js?v=6"></script>
+  <script src="js/escala_servico.js?v=6"></script>
   <script>
 
     function renderStatsTab() {
@@ -10363,6 +10491,7 @@
       if (tabId === 'taf') renderTafTab();
       if (tabId === 'coordenacao') renderCoordenacaoTab();
       if (tabId === 'comunicacoes' && window.SIGABM_Comunicacoes) window.SIGABM_Comunicacoes.render();
+      if (tabId === 'escala' && window.SIGABM_EscalaServico) window.SIGABM_EscalaServico.render();
       if (tabId === 'lancamento') initSmartEntry();
       if (tabId === 'mural') { renderMuralTab(); }
       if (tabId === 'estatisticas') renderStatsTab();
@@ -12456,7 +12585,7 @@
       restorePersistentSession();
     });
   </script>
-  <script src="js/relatorio_servico.js?v=4" defer></script>
-  <script src="js/relatorio_servico_extras.js?v=4" defer></script>
+  <script src="js/relatorio_servico.js?v=6" defer></script>
+  <script src="js/relatorio_servico_extras.js?v=6" defer></script>
 </body>
 </html>
