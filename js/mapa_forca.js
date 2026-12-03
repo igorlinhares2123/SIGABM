@@ -917,13 +917,13 @@ ${plantonistas.length > 0 ? plantonistas.join('\n') : ' • Sem plantonistas.'}
 *Alterações do efetivo de serviço:*
 ${servicoAlts.length > 0 ? servicoAlts.join('\n\n') : ' • Sem alterações.'}
 
-*Alterações do 1° CFO ESPADARTES:*
+*Alterações do 2° CFO ESPADARTES:*
 ${espadartesAlts.length > 0 ? espadartesAlts.join('\n\n') : ' • Sem alterações.'}
 
 *Alterações do 1° CFO GUARDIÕES:*
 ${guardioesAlts.length > 0 ? guardioesAlts.join('\n\n') : ' • Sem alterações.'}
 
-*Lista dos Apecados 1º CFO. ESPADARTES E GUARDIÕES:*
+*Lista dos Apecados 2º CFO ESPADARTES E 1º CFO GUARDIÕES:*
 ${apecadosList.length > 0 ? apecadosList.join('\n') : '- Não consta.'}`;
 
     const ta = document.getElementById('mfTextoParte');

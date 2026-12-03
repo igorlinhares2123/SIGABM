@@ -234,7 +234,10 @@ function renderServicoTab() {
   if (selX) {
     if (selX.options.length === 0) {
       selX.innerHTML = '<option value="">Selecionar cadete...</option>' +
-        (state.data.cadets || []).map(c => `<option value="${c}">CAD BM ${c}</option>`).join('');
+        (state.data.cadets || [])
+        .map((c, idx) => ({ c, num: getCadetRealNumber(idx) }))
+        .sort((a, b) => a.num - b.num)
+        .map(o => `<option value="${o.c}">Nº ${String(o.num).padStart(2, '0')} — CAD BM ${o.c}</option>`).join('');
     }
     selX.value = xerAtual || '';
   }
@@ -350,9 +353,13 @@ function renderServicoTab() {
     const listMissao = [];
     const listBaixados = [];
     const listForaAbm = [];
-    cadets.forEach((c, idx) => {
+    const orderedCadets = cadets
+      .map((c, idx) => ({ c, idx, num: getCadetRealNumber(idx) }))
+      .sort((a, b) => a.num - b.num);
+
+    orderedCadets.forEach(({ c, num }) => {
       const st = efMap[c] || 'Presente';
-      const numStr = String(getCadetRealNumber(idx)).padStart(2, '0');
+      const numStr = String(num).padStart(2, '0');
       if (st === 'Presente' && outMap[c]) {
         listForaSala.push(`<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-red-50 border border-red-200 text-[#991b1b] font-bold leading-tight">${numStr} ${c}</span>`);
       } else if (st === 'Missão') {
@@ -379,8 +386,8 @@ function renderServicoTab() {
         ? `Toque no seu nome (${state.currentUser}) para marcar sua saída ou retorno de sala.`
         : 'Controle de efetivo em sala.');
 
-    const tilesHtml = cadets.map((c, idx) => {
-      const numStr = String(getCadetRealNumber(idx)).padStart(2, '0');
+    const tilesHtml = orderedCadets.map(({ c, num }) => {
+      const numStr = String(num).padStart(2, '0');
       const st = efMap[c] || 'Presente';
       const isPresent = st === 'Presente';
       const out = isPresent ? outMap[c] : null;
