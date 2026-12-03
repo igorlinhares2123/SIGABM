@@ -431,6 +431,11 @@
             <span class="sidebar-label truncate flex-1">Coordenação e Ordens</span><span id="navCoordBadgeDesk" class="hidden px-1.5 py-0.5 rounded-full bg-[#DA291C] text-white text-[10px] font-black mono-num">0</span>
           </button>
 
+          <button type="button" id="navTabComunicacoesDesk" data-tab="comunicacoes" title="Comunicações e FO+" class="nav-tab-btn btn-tactile w-full text-left px-2.5 py-2 rounded-lg text-xs flex items-center justify-start gap-2.5">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span class="sidebar-label truncate flex-1">Comunicações e FO+</span>
+          </button>
+
           <button type="button" id="navTabMuralDesk" data-tab="mural" title="Gazeta Rubro de Luz" class="nav-tab-btn btn-tactile w-full text-left px-2.5 py-2 rounded-lg text-xs flex items-center justify-start gap-2.5">
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
             <span class="sidebar-label truncate flex-1">Gazeta Rubro de Luz</span><span id="navGazetaBadgeDesk" class="hidden px-1.5 py-0.5 rounded-full bg-[#DA291C] text-white text-[10px] font-black mono-num">0</span>
@@ -4073,6 +4078,124 @@
     </section>
 
     <!-- ===================================================================== -->
+
+    <!-- ===================================================================== -->
+    <!-- TAB COMUNICAÇÕES DISCIPLINARES & BANCO DE FO+ (NGA 2025 / MIVIC)      -->
+    <!-- ===================================================================== -->
+    <section id="tab-comunicacoes" class="tab-panel hidden space-y-3.5">
+      <div class="bg-white border border-slate-300 rounded-xl p-3.5 shadow-2xs space-y-3 text-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-950">Comunicações e Banco de FO+</h2>
+            <p class="text-[11px] text-slate-600">Controle disciplinar (NGA 2025) e compensação de horas por FO+ (validade 30 dias).</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <span id="comMyFoBalancePill" class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-300 font-bold text-slate-900 mono-num text-[11px]">Saldo FO+: 0h</span>
+            <button type="button" id="btnOpenNewComForm" onclick="window.SIGABM_Comunicacoes.toggleNewComForm()" class="hidden h-8 px-3 rounded-lg bg-[#DA291C] hover:bg-[#B01E14] text-white font-bold text-[11px] uppercase cursor-pointer">+ Comunicação</button>
+            <button type="button" id="btnOpenNewFoForm" onclick="window.SIGABM_Comunicacoes.toggleNewFoForm()" class="hidden h-8 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-[11px] uppercase cursor-pointer">+ Lançar FO+</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" id="btnComSubComs" onclick="window.SIGABM_Comunicacoes.setSubTab('comunicacoes')" class="py-2 px-3 rounded-lg font-bold uppercase tracking-wide text-[11px] bg-slate-900 text-white border-b-2 border-[#DA291C] cursor-pointer transition text-center">
+            1. Comunicações (FO-)
+          </button>
+          <button type="button" id="btnComSubFo" onclick="window.SIGABM_Comunicacoes.setSubTab('foplus')" class="py-2 px-3 rounded-lg font-bold uppercase tracking-wide text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 cursor-pointer transition text-center">
+            2. Banco de FO+ (Horas)
+          </button>
+        </div>
+
+        <!-- Form Nova Comunicação (CD / Moderadores) -->
+        <div id="comNewFormBox" class="hidden p-3.5 rounded-xl bg-slate-50 border border-slate-300 space-y-2.5">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-1.5">
+            <strong class="uppercase text-slate-950">Emitir Comunicação Disciplinar</strong>
+            <button type="button" onclick="window.SIGABM_Comunicacoes.toggleNewComForm(false)" class="text-slate-600 font-bold cursor-pointer">✕</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>
+              <label class="block font-bold text-slate-700 mb-0.5">Cadete Comunicado</label>
+              <select id="comNewCadetSelect" class="w-full h-9 bg-white border border-slate-300 rounded-lg px-2 font-bold text-slate-900"></select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-0.5">Data do Fato</label>
+              <input id="comNewDateInput" type="date" class="w-full h-9 bg-white border border-slate-300 rounded-lg px-2 font-bold text-slate-900" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-0.5">Por determinação do (Opcional)</label>
+              <input id="comNewPorDetInput" type="text" placeholder="Ex: CAP BM GILVÃ" class="w-full h-9 bg-white border border-slate-300 rounded-lg px-2 font-semibold text-slate-900" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-0.5">Enquadramento (Anexo XI — NGA)</label>
+            <select id="comNewFaltaSelect" class="w-full h-9 bg-white border border-slate-300 rounded-lg px-2 font-bold text-slate-900"></select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-0.5">Descrição Objetiva do Fato</label>
+            <textarea id="comNewDescInput" rows="2" placeholder="Descreva o fato observado..." class="w-full bg-white border border-slate-300 rounded-lg p-2 text-slate-900"></textarea>
+          </div>
+          <div class="flex justify-end">
+            <button type="button" onclick="window.SIGABM_Comunicacoes.createCom()" class="px-4 py-2 rounded-lg bg-[#DA291C] hover:bg-[#B01E14] text-white font-bold uppercase cursor-pointer">Emitir Comunicação</button>
+          </div>
+        </div>
+
+        <!-- Form Novo FO+ (CD / Moderadores) -->
+        <div id="foNewFormBox" class="hidden p-3.5 rounded-xl bg-slate-50 border border-slate-300 space-y-2.5">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-1.5">
+            <strong class="uppercase text-slate-950">Registrar FO+ (Fato Observado Positivo)</strong>
+            <button type="button" onclick="window.SIGABM_Comunicacoes.toggleNewFoForm(false)" class="text-slate-600 font-bold cursor-pointer">✕</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+            <div>
+              <label class="block font-bold text-slate-700 mb-0.5">Cadete</label>
+              <select id="foNewCadetSelect" class="w-full h-9 bg-white border border-slate-300 rounded-lg px-2 font-bold text-slate-900"></select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-0.5">Conceito (Art. 9º)</label>
+              <select id="foNewNivelSelect" class="w-full h-9 bg-white border border-slate-300 rounded-lg px-2 font-bold text-slate-900">
+                <option value="BOM">BOM (12h)</option>
+                <option value="ÓTIMO">ÓTIMO (24h)</option>
+                <option value="EXCEPCIONAL">EXCEPCIONAL (48h)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-0.5">BIO Nº</label>
+              <input id="foNewBioNumInput" type="text" placeholder="Ex: BIO 218" class="w-full h-9 bg-white border border-slate-300 rounded-lg px-2 font-bold text-slate-900" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-0.5">Data do BIO (Validade +30d)</label>
+              <input id="foNewBioDateInput" type="date" class="w-full h-9 bg-white border border-slate-300 rounded-lg px-2 font-bold text-slate-900" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-0.5">Circunstância Elogiosa</label>
+            <input id="foNewMotivoInput" type="text" placeholder="Ex: Destaque Operacional / Trabalho Voluntário / Doação de Sangue..." class="w-full h-9 bg-white border border-slate-300 rounded-lg px-2.5 font-semibold text-slate-900" />
+          </div>
+          <div class="flex justify-end">
+            <button type="button" onclick="window.SIGABM_Comunicacoes.createFoPlus()" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold uppercase cursor-pointer">Salvar FO+</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="comSubPanelComs" class="space-y-2.5">
+        <div id="comListContainer" class="space-y-2"></div>
+      </div>
+
+      <div id="comSubPanelFo" class="hidden space-y-2.5">
+        <div id="foPlusListContainer" class="space-y-2"></div>
+      </div>
+
+      <!-- Modal de Detalhe / Defesa / Julgamento -->
+      <div id="comDetailModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3" onclick="if(event.target.id==='comDetailModal') window.SIGABM_Comunicacoes.closeDetailModal()">
+        <div class="bg-white border-2 border-slate-900 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden shadow-2xl flex flex-col">
+          <div class="px-4 py-3 bg-slate-900 text-white border-b-2 border-[#DA291C] flex items-center justify-between gap-2">
+            <h3 id="comDetailModalTitle" class="text-xs sm:text-sm font-extrabold uppercase truncate">Comunicação Disciplinar</h3>
+            <button type="button" onclick="window.SIGABM_Comunicacoes.closeDetailModal()" class="px-2 py-0.5 rounded bg-slate-800 text-white text-xs font-bold cursor-pointer">✕</button>
+          </div>
+          <div id="comDetailModalBody" class="p-4 overflow-y-auto space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- TAB 6: GAZETA RUBRO DE LUZ (TIMBRE MILITAR + JORNAL CLÁSSICO DO DA)   -->
     <!-- ===================================================================== -->
     <section id="tab-mural" class="tab-panel hidden space-y-4">
@@ -8113,7 +8236,43 @@
         const t = String(n.title || '');
         if (t.includes('TREINAMENTO FISICO MILITAR 2')) {
           const s28 = findSubjectAnywhere(28);
-          if (s28 && !s28.completed) return false;
+          if (s28 && !s28.completed) 
+      // 1. Comunicações Disciplinares (FO-) e Banco de FO+
+      if (window.SIGABM_Comunicacoes && typeof window.SIGABM_Comunicacoes.getNotifications === 'function') {
+        window.SIGABM_Comunicacoes.getNotifications().forEach(n => false.unshift(n));
+      }
+      // 2. Deslocamento pendente do militar
+      if (window.SIGABM_GerenteDeslocamento && typeof window.SIGABM_GerenteDeslocamento.getActivePeriod === 'function' && state.currentUser) {
+        try {
+          const dp = window.SIGABM_GerenteDeslocamento.getActivePeriod();
+          if (dp && !dp.locked && (!dp.entries || !dp.entries[state.currentUser])) {
+            false.unshift({
+              id: 'notif_desloc_pend_' + dp.id,
+              type: 'DESLOCAMENTO',
+              title: 'Deslocamento aberto: sinalize sua pretensão',
+              subtitle: dp.title || 'Período aberto',
+              date: 'Pendente',
+              targetTab: 'deslocamento'
+            });
+          }
+        } catch (e) {}
+      }
+      // 3. CDFs aguardando conferência da CE (Staff / Moderadores)
+      if (typeof canCurrentUserValidateCdf === 'function' && canCurrentUserValidateCdf() && typeof getCdfLogs === 'function') {
+        const pendCdf = getCdfLogs().filter(c => !c.verifiedCe).length;
+        if (pendCdf > 0) {
+          false.unshift({
+            id: 'notif_cdf_ce_' + pendCdf,
+            type: 'CONTROLE DE CDF (CE)',
+            title: `${pendCdf} registro(s) de CDF aguardando conferência`,
+            subtitle: 'Acesse Disciplinas > Carga Horária e CDFs.',
+            date: 'Pendente',
+            targetTab: 'estatisticas'
+          });
+        }
+      }
+
+      return false;
         }
         return true;
       });
@@ -8452,7 +8611,12 @@
           'BIBLIOTECA ABM': 'bg-purple-100 text-purple-900 border-purple-300',
           'GAZETA RUBRO DE LUZ': 'bg-red-100 text-[#DA291C] border-red-300',
           'RANCHO': 'bg-red-100 text-[#DA291C] border-red-300',
-          'GERENTE DE RANCHO': 'bg-slate-900 text-white border-slate-900'
+          'GERENTE DE RANCHO': 'bg-slate-900 text-white border-slate-900',
+          'COMUNICAÇÃO (FO-)': 'bg-[#DA291C] text-white border-red-900',
+          'FO+ (BANCO DE HORAS)': 'bg-emerald-700 text-white border-emerald-900',
+          'DESLOCAMENTO': 'bg-blue-700 text-white border-blue-900',
+          'FUNÇÃO DE COMANDO': 'bg-slate-900 text-amber-300 border-slate-900',
+          'CONTROLE DE CDF (CE)': 'bg-amber-100 text-amber-950 border-amber-400'
         };
         listEl.innerHTML = allNotifs.map(n => {
           const isUnread = !seen.has(n.id);
@@ -9239,16 +9403,17 @@
     }
 
   </script>
-  <script src="js/lancamento_notas.js?v=3"></script>
-  <script src="js/taf.js?v=3"></script>
-  <script src="js/xerife_cdf.js?v=3"></script>
-  <script src="js/turmas.js?v=3"></script>
-  <script src="js/mapa_forca.js?v=3"></script>
-  <script src="js/rancho.js?v=3"></script>
-  <script src="js/deslocamento.js?v=3"></script>
-  <script src="js/auth_blindagem.js?v=3"></script>
-  <script src="js/sync.js?v=3"></script>
-  <script src="js/export_mivic.js?v=3"></script>
+  <script src="js/lancamento_notas.js?v=4"></script>
+  <script src="js/taf.js?v=4"></script>
+  <script src="js/xerife_cdf.js?v=4"></script>
+  <script src="js/turmas.js?v=4"></script>
+  <script src="js/mapa_forca.js?v=4"></script>
+  <script src="js/rancho.js?v=4"></script>
+  <script src="js/deslocamento.js?v=4"></script>
+  <script src="js/auth_blindagem.js?v=4"></script>
+  <script src="js/sync.js?v=4"></script>
+  <script src="js/export_mivic.js?v=4"></script>
+  <script src="js/comunicacoes.js?v=4"></script>
   <script>
 
     function renderStatsTab() {
@@ -10197,6 +10362,7 @@
       if (tabId === 'simindividual') renderIndividualSimulatorTab();
       if (tabId === 'taf') renderTafTab();
       if (tabId === 'coordenacao') renderCoordenacaoTab();
+      if (tabId === 'comunicacoes' && window.SIGABM_Comunicacoes) window.SIGABM_Comunicacoes.render();
       if (tabId === 'lancamento') initSmartEntry();
       if (tabId === 'mural') { renderMuralTab(); }
       if (tabId === 'estatisticas') renderStatsTab();
@@ -12290,7 +12456,7 @@
       restorePersistentSession();
     });
   </script>
-  <script src="js/relatorio_servico.js?v=3" defer></script>
-  <script src="js/relatorio_servico_extras.js?v=3" defer></script>
+  <script src="js/relatorio_servico.js?v=4" defer></script>
+  <script src="js/relatorio_servico_extras.js?v=4" defer></script>
 </body>
 </html>
