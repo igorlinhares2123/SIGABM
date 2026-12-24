@@ -212,6 +212,15 @@ function applyCloudJsonToLocal(json, silent = true) {
       if (window.SIGABM_Turmas && json.turmasRegistry) {
         window.SIGABM_Turmas.mergeFromCloud(json.turmasRegistry);
       }
+      if (window.SIGABM_Comunicacoes && (json.comunicacoesList || json.foPlusList)) {
+        window.SIGABM_Comunicacoes.mergeFromCloud(json);
+      }
+      if (window.SIGABM_EscalaServico && json.escalaServico) {
+        window.SIGABM_EscalaServico.mergeFromCloud(json.escalaServico);
+      }
+      if (window.SIGABM_GestaoCD && (json.cdSolicitacoes || json.cdAtestados || json.cdFaltas)) {
+        window.SIGABM_GestaoCD.mergeFromCloud(json);
+      }
       if (window.SIGABM_GerenteDeslocamento) {
         if (json.deslocamentoAnchor && typeof json.deslocamentoAnchor === 'object') {
           window.SIGABM_GerenteDeslocamento.saveAnchorLocal(json.deslocamentoAnchor);
@@ -471,6 +480,9 @@ async function syncPushToCloud(silent = false, allowSystemCleanup = false, targe
       ...(window.SIGABM_GerenteRancho ? window.SIGABM_GerenteRancho.getCloudPayloadData() : {}),
       ...(window.SIGABM_GerenteDeslocamento ? window.SIGABM_GerenteDeslocamento.getCloudPayloadData() : {}),
       ...(window.SIGABM_Turmas ? window.SIGABM_Turmas.getCloudPayloadData() : {}),
+      ...(window.SIGABM_Comunicacoes ? window.SIGABM_Comunicacoes.getCloudPayloadData() : {}),
+      ...(window.SIGABM_EscalaServico ? window.SIGABM_EscalaServico.getCloudPayloadData() : {}),
+      ...(window.SIGABM_GestaoCD ? window.SIGABM_GestaoCD.getCloudPayloadData() : {}),
       // mapaForca mantido isolado localmente por conta
       cdfLogs: getCdfLogs().slice(0, 60),
       deletedCdfIds: Array.from(getDeletedCdfIds()),

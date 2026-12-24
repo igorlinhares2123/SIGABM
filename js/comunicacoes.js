@@ -77,6 +77,28 @@ window.SIGABM_Comunicacoes = (() => {
   let activeSubTab = 'comunicacoes';
   let activeModalComId = null;
 
+
+  function getCrestSrc(which) {
+    if (typeof window.SIGABM_GetHdCrestB64 === 'function') {
+      return 'data:image/jpeg;base64,' + window.SIGABM_GetHdCrestB64(which);
+    }
+    return which === 'cbmba' ? 'img/brasao_cbmba.png' : 'img/brasao_abm.png';
+  }
+
+  function buildMivicHeader(subLine) {
+    return `
+      <div style="display:grid;grid-template-columns:76px 1fr 76px;align-items:center;gap:10px;padding:9px 12px;border:1.5px solid #000;background:#fff;margin-bottom:14px;">
+        <img src="${getCrestSrc('cbmba')}" style="width:68px;height:68px;object-fit:contain;display:block;margin:0 auto;" />
+        <div style="text-align:center;font-family:Verdana,Geneva,Tahoma,sans-serif;font-size:10pt;font-weight:700;line-height:1.45;text-transform:uppercase;color:#000;">
+          <div>CORPO DE BOMBEIROS MILITAR DA BAHIA</div>
+          <div>ACADEMIA DE BOMBEIROS MILITAR</div>
+          <div>CURSO DE FORMAÇÃO DE OFICIAIS</div>
+          <div>${esc(subLine)}</div>
+        </div>
+        <img src="${getCrestSrc('abm')}" style="width:68px;height:68px;object-fit:contain;display:block;margin:0 auto;" />
+      </div>`;
+  }
+
   function esc(s) {
     return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
@@ -255,17 +277,21 @@ window.SIGABM_Comunicacoes = (() => {
   }
 
   function setSubTab(tab) {
-    activeSubTab = tab === 'foplus' ? 'foplus' : 'comunicacoes';
+    activeSubTab = ['comunicacoes', 'foplus', 'apec'].includes(tab) ? tab : 'comunicacoes';
     const pCom = document.getElementById('comSubPanelComs');
     const pFo = document.getElementById('comSubPanelFo');
+    const pAp = document.getElementById('comSubPanelApec');
     const bCom = document.getElementById('btnComSubComs');
     const bFo = document.getElementById('btnComSubFo');
+    const bAp = document.getElementById('btnComSubApec');
     if (pCom) pCom.classList.toggle('hidden', activeSubTab !== 'comunicacoes');
     if (pFo) pFo.classList.toggle('hidden', activeSubTab !== 'foplus');
-    const on = 'py-2 px-3 rounded-lg font-bold uppercase tracking-wide text-[11px] bg-slate-900 text-white border-b-2 border-[#DA291C] cursor-pointer transition text-center';
-    const off = 'py-2 px-3 rounded-lg font-bold uppercase tracking-wide text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 cursor-pointer transition text-center';
+    if (pAp) pAp.classList.toggle('hidden', activeSubTab !== 'apec');
+    const on = 'py-2 px-3 rounded-lg font-bold uppercase tracking-wide text-[11px] bg-slate-900 text-white border-2 border-slate-900 border-b-4 border-b-[#DA291C] cursor-pointer transition text-center';
+    const off = 'py-2 px-3 rounded-lg font-bold uppercase tracking-wide text-[11px] bg-white hover:bg-slate-100 text-slate-900 border-2 border-slate-300 border-b-4 border-b-slate-400 cursor-pointer transition text-center';
     if (bCom) bCom.className = activeSubTab === 'comunicacoes' ? on : off;
     if (bFo) bFo.className = activeSubTab === 'foplus' ? on : off;
+    if (bAp) bAp.className = activeSubTab === 'apec' ? on : off;
     render();
   }
 
@@ -652,7 +678,7 @@ window.SIGABM_Comunicacoes = (() => {
         .sig-line { border-top: 1px solid #000; width: 260px; margin: 0 auto 3px; }
       </style></head><body>
       <div class="hdr">
-        <img src="img/brasao_cbmba.png" />
+        <img src="${getCrestSrc('cbmba')}" />
         <div class="hdr-txt">CORPO DE BOMBEIROS MILITAR DA BAHIA<br>ACADEMIA DE BOMBEIROS MILITAR<br>CURSO DE FORMAÇÃO DE OFICIAIS</div>
         <div class="rec-box">RECEBIDO EM:<br>____/____/______<br><br>_________________<br><strong>COORDENAÇÃO DISCENTE</strong></div>
       </div>
@@ -744,6 +770,32 @@ window.SIGABM_Comunicacoes = (() => {
       }
     }
 
+
+    // Render Grade de APEC (Quarta-feira)
+    const apecEl = document.getElementById('comApecGradeContainer');
+    if (apecEl) {
+      const rows = getPendingApecList();
+      const canBaixa = canDarBaixaApec();
+      const visRows = (isCD || canBaixa) ? rows : rows.filter(r => norm(r.cadet) === norm(curUser));
+      if (visRows.length === 0) {
+        apecEl.innerHTML = `<div class="p-6 text-center text-slate-500 font-semibold">Nenhum militar com horas de APEC pendentes para o final de semana.</div>`;
+      } else {
+        apecEl.innerHTML = visRows.map(r => `
+          <div class="p-3 rounded-xl bg-white border border-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="space-y-0.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <strong class="text-slate-950">Nº ${esc(r.cadetNum)} CAD BM ${esc(r.cadet)}</strong>
+                <span class="px-2 py-0.5 rounded bg-[#DA291C] text-white font-extrabold text-[10px] mono-num">Este FDS: ${r.esteFds}h</span>
+                ${r.proximoFds > 0 ? `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-950 border border-amber-300 font-bold text-[10px] mono-num">Excedente Próx. FDS: ${r.proximoFds}h</span>` : ''}
+              </div>
+              <div class="text-[10.5px] text-slate-500">Limite 48h/FDS (Art. 7º §1º NGA) • Divulgação oficial de Quarta-feira</div>
+            </div>
+            ${canBaixa ? `<button type="button" onclick="window.SIGABM_Comunicacoes.darBaixaApec('${esc(r.cadet)}', ${r.esteFds})" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-[10.5px] uppercase cursor-pointer shrink-0">Dar Baixa (${r.esteFds}h)</button>` : ''}
+          </div>
+        `).join('');
+      }
+    }
+
     // Render FO+ list
     const foListEl = document.getElementById('foPlusListContainer');
     if (foListEl) {
@@ -772,6 +824,147 @@ window.SIGABM_Comunicacoes = (() => {
         }).join('');
       }
     }
+  }
+
+
+  function canDarBaixaApec() {
+    if (canManageCD()) return true;
+    if (window.SIGABM_EscalaServico && typeof window.SIGABM_EscalaServico.getTodayDutyRole === 'function' && typeof state !== 'undefined' && state.currentUser) {
+      const r = window.SIGABM_EscalaServico.getTodayDutyRole(state.currentUser);
+      if (r === 'Aluno de Dia' || r === 'Adjunto ao Aluno de Dia') return true;
+    }
+    return false;
+  }
+
+  function getPendingApecList() {
+    const coms = loadComs();
+    const byCadet = {};
+    coms.forEach(c => {
+      if (c.status !== 'punida') return;
+      if (c.sancaoTipo !== 'APEC' && c.sancaoTipo !== 'Pernoite') return;
+      const total = Math.max(0, Number(c.sancaoHoras) || 0);
+      const abat = Math.max(0, Number(c.horasAbatidasFo) || 0);
+      const cump = Math.max(0, Number(c.horasCumpridas) || 0);
+      const rem = Math.max(0, total - abat - cump);
+      if (rem <= 0) return;
+      if (!byCadet[c.cadet]) {
+        byCadet[c.cadet] = { cadet: c.cadet, cadetNum: c.cadetNum || '00', totalRem: 0, comIds: [] };
+      }
+      byCadet[c.cadet].totalRem += rem;
+      byCadet[c.cadet].comIds.push(c.id);
+    });
+    return Object.values(byCadet)
+      .map(item => ({
+        ...item,
+        esteFds: Math.min(48, item.totalRem),
+        proximoFds: Math.max(0, item.totalRem - 48)
+      }))
+      .sort((a, b) => (parseInt(a.cadetNum, 10) || 99) - (parseInt(b.cadetNum, 10) || 99));
+  }
+
+  function darBaixaApec(cadetWar, horasDefault) {
+    if (!canDarBaixaApec()) return;
+    const raw = window.prompt(`Quantas horas de APEC o CAD BM ${cadetWar} cumpriu?`, String(horasDefault || 12));
+    if (raw === null) return;
+    let toDeduct = Math.max(0, parseInt(raw, 10) || 0);
+    if (toDeduct <= 0) return;
+
+    const coms = loadComs();
+    const nk = norm(cadetWar);
+    for (const c of coms) {
+      if (toDeduct <= 0) break;
+      if (norm(c.cadet) !== nk || c.status !== 'punida') continue;
+      if (c.sancaoTipo !== 'APEC' && c.sancaoTipo !== 'Pernoite') continue;
+      const rem = Math.max(0, (Number(c.sancaoHoras) || 0) - (Number(c.horasAbatidasFo) || 0) - (Number(c.horasCumpridas) || 0));
+      if (rem <= 0) continue;
+      const take = Math.min(rem, toDeduct);
+      c.horasCumpridas = (Number(c.horasCumpridas) || 0) + take;
+      c.updatedAt = Date.now();
+      toDeduct -= take;
+    }
+    saveComs(coms);
+    render();
+    triggerCloudSync();
+    if (typeof showToast === 'function') showToast(`Baixa registrada para CAD BM ${cadetWar}.`);
+  }
+
+  function exportGradeApecPdf() {
+    const rows = getPendingApecList();
+    const win = window.open('', '_blank');
+    if (!win) { if (typeof showToast === 'function') showToast('Permita pop-ups para gerar o PDF.'); return; }
+    const todayStr = fmtDateBr(new Date().toISOString().slice(0, 10));
+    const htmlDoc = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Grade de APEC (Quarta-feira)</title>
+      <style>
+        @page { size: A4 portrait; margin: 14mm; }
+        body { font-family: Verdana, Geneva, Tahoma, sans-serif; color: #000; font-size: 10.5px; line-height: 1.45; }
+        .hdr { display:flex; align-items:center; justify-content:space-between; border-bottom:2px solid #000; padding-bottom:8px; margin-bottom:10px; }
+        .hdr img { width:54px; height:54px; object-fit:contain; }
+        .hdr-txt { text-align:center; flex:1; font-weight:bold; font-size:11px; text-transform:uppercase; }
+        h2 { text-align:center; font-size:12.5px; text-transform:uppercase; margin:10px 0; }
+        table { width:100%; border-collapse:collapse; margin-top:8px; }
+        th, td { border:1px solid #000; padding:6px 7px; text-align:left; }
+        th { background:#f1f5f9; font-size:9.5px; text-transform:uppercase; }
+        .sig { margin-top:28px; text-align:center; }
+        .line { border-top:1px solid #000; width:260px; margin:0 auto 3px; }
+      </style></head><body>
+      ${buildMivicHeader('COORDENAÇÃO DISCENTE — GRADE DE APEC')}
+      <h2>GRADE SEMANAL DE APEC (DIVULGAÇÃO DE QUARTA-FEIRA — ${todayStr})</h2>
+      <p style="font-size:9.5px;">Limite máximo de 48h por final de semana (Art. 7º §1º NGA). Excedentes transferidos automaticamente para o próximo licenciamento.</p>
+      <table>
+        <tr><th style="width:45px;text-align:center;">Nº</th><th>Militar</th><th style="width:90px;text-align:center;">Este FDS</th><th style="width:90px;text-align:center;">Saldo Próx.</th><th style="width:150px;text-align:center;">Rubrica (Art. 71 PU)</th></tr>
+        ${rows.length ? rows.map(r => `<tr><td style="text-align:center;font-weight:bold;">${esc(r.cadetNum)}</td><td><strong>CAD BM ${esc(r.cadet)}</strong></td><td style="text-align:center;font-weight:bold;">${r.esteFds}h</td><td style="text-align:center;">${r.proximoFds > 0 ? r.proximoFds + 'h' : '—'}</td><td></td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center;">Sem militares escalados para APEC neste final de semana.</td></tr>'}
+      </table>
+      <div class="sig"><div class="line"></div>Chefe da Coordenação Discente — ABM</div>
+      <script>window.onload=function(){window.print();};</script></body></html>`;
+    win.document.write(htmlDoc);
+    win.document.close();
+  }
+
+  function getCadetDisciplinarySummary(cadetWar) {
+    const nk = norm(cadetWar);
+    const coms = loadComs().filter(c => norm(c.cadet) === nk);
+    let punidas = 0, arquivadas = 0, apecPendente = 0, apecCumprida = 0;
+    const levesTs = [], mediasTs = [];
+    coms.forEach(c => {
+      if (c.status === 'punida') {
+        punidas++;
+        if (c.sancaoTipo === 'APEC' || c.sancaoTipo === 'Pernoite') {
+          const cump = Number(c.horasCumpridas) || 0;
+          const rem = Math.max(0, (Number(c.sancaoHoras) || 0) - (Number(c.horasAbatidasFo) || 0) - cump);
+          apecCumprida += cump;
+          apecPendente += rem;
+        }
+      } else if (c.status === 'arquivada') {
+        arquivadas++;
+      }
+      const ts = new Date((c.dateIso || '') + 'T12:00:00').getTime();
+      if (!isNaN(ts) && c.status !== 'arquivada') {
+        if (c.natureza === 'Leve') levesTs.push(ts);
+        if (c.natureza === 'Média') mediasTs.push(ts);
+      }
+    });
+
+    const hasCluster = (arr) => {
+      const s = arr.slice().sort((a, b) => a - b);
+      for (let i = 1; i < s.length; i++) {
+        if ((s[i] - s[i - 1]) <= 7 * 86400000) return true;
+      }
+      return false;
+    };
+
+    let reincidenciaAlert = '';
+    if (hasCluster(mediasTs)) reincidenciaAlert = '2 ou mais faltas MÉDIAS na mesma semana (enquadramento elevado para GRAVE).';
+    else if (hasCluster(levesTs)) reincidenciaAlert = '2 ou mais faltas LEVES na mesma semana (enquadramento elevado para MÉDIA).';
+
+    return {
+      totalComs: coms.length,
+      punidas,
+      arquivadas,
+      saldoFo: getActiveFoBalance(cadetWar),
+      apecPendente,
+      apecCumprida,
+      reincidenciaAlert
+    };
   }
 
   function getNotifications() {
@@ -905,6 +1098,6 @@ window.SIGABM_Comunicacoes = (() => {
   return {
     render, setSubTab, toggleNewComForm, toggleNewFoForm, createCom, createFoPlus,
     openDetailModal, closeDetailModal, submitDefense, submitJudgment, deleteCom, deleteFo,
-    exportPdf, getNotifications, getCloudPayloadData, mergeFromCloud
+    exportPdf, darBaixaApec, exportGradeApecPdf, getCadetDisciplinarySummary, getNotifications, getCloudPayloadData, mergeFromCloud
   };
 })();
